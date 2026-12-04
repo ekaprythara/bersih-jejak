@@ -8,14 +8,6 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-    Select,
-    SelectContent,
-    SelectGroup,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
 import { Field, FieldGroup } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -69,14 +61,14 @@ export const UpdateCustomerDialog = ({
             <DialogContent>
                 <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                     <DialogHeader>
-                        <DialogTitle>Tambah Pelanggan</DialogTitle>
+                        <DialogTitle>Edit Pelanggan</DialogTitle>
                         <DialogDescription>
-                            Menambahkan pelanggan baru ke dalam sistem.
+                            Mengubah pelanggan yang tersedia.
                         </DialogDescription>
                     </DialogHeader>
 
                     <FieldGroup>
-                        <Field>
+                        <Field data-invalid={!!form.errors.name}>
                             <Label htmlFor="name">Nama</Label>
                             <Input
                                 id="name"
@@ -86,10 +78,12 @@ export const UpdateCustomerDialog = ({
                                 onChange={(e) =>
                                     form.setData("name", e.target.value)
                                 }
+                                aria-invalid={!!form.errors.name}
                             />
                             <InputError message={form.errors.name} />
                         </Field>
-                        <Field>
+
+                        <Field data-invalid={!!form.errors.phone_number}>
                             <Label htmlFor="phone_number">No. Telepon</Label>
                             <Input
                                 id="phone_number"
@@ -100,10 +94,12 @@ export const UpdateCustomerDialog = ({
                                 onChange={(e) =>
                                     form.setData("phone_number", e.target.value)
                                 }
+                                aria-invalid={!!form.errors.phone_number}
                             />
                             <InputError message={form.errors.phone_number} />
                         </Field>
-                        <Field>
+
+                        <Field data-invalid={!!form.errors.notes}>
                             <Label htmlFor="notes">Catatan</Label>
                             <Textarea
                                 id="notes"
@@ -112,6 +108,7 @@ export const UpdateCustomerDialog = ({
                                     form.setData("notes", e.target.value)
                                 }
                                 placeholder="Edit atau tambahkan catatan"
+                                aria-invalid={!!form.errors.notes}
                             />
                             <InputError message={form.errors.notes} />
                         </Field>

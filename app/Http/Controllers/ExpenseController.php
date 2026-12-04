@@ -25,48 +25,51 @@ class ExpenseController extends Controller
     public function index(Request $request)
     {
         $authenticatedUserBranch = Auth::user()->branch_id;
-
         $branchId = $request->input("branch_id", "all");
         $expenseCategoryId = $request->input('expense_category_id', "all");
         $minDate = $request->input("min_date", "");
         $maxDate = $request->input("max_date", "");
 
+        $applyFilters = function ($q) use (
+            $authenticatedUserBranch,
+            $branchId,
+            $expenseCategoryId,
+            $minDate,
+            $maxDate
+        ) {
+            if ($authenticatedUserBranch) {
+                $q->where("branch_id", $authenticatedUserBranch);
+            } elseif ($branchId && $branchId !== "all") {
+                $q->where("branch_id", $branchId);
+            }
+
+            if ($minDate && $minDate !== "") {
+                $q->where('expense_date', ">=", $minDate);
+            }
+
+            if ($maxDate && $maxDate !== "") {
+                $q->where('expense_date', "<=", $maxDate);
+            }
+
+            if ($expenseCategoryId && $expenseCategoryId !== "all") {
+                $q->where('expense_category_id', $expenseCategoryId);
+            }
+        };
+
         $query = Expense::with(["branch", "user", "expenseCategory"]);
-
-        if ($authenticatedUserBranch) {
-            $query->where("branch_id", $authenticatedUserBranch);
-        } else if ($branchId && $branchId !== "all") {
-            $query->where("branch_id", $branchId);
-        }
-
-        if ($minDate && $minDate !== "") {
-            $query->where('expense_date', ">=", $minDate);
-        }
-        if ($maxDate && $maxDate !== "") {
-            $query->where('expense_date', "<=", $maxDate);
-        }
-
-        if ($expenseCategoryId && $expenseCategoryId !== "all") {
-            $query->where('expense_category_id', $expenseCategoryId);
-        }
-
+        $applyFilters($query);
         $branchData = $query->latest('created_at')->get();
 
         // ==========================================
-        // PERHITUNGAN DASHBOARD CARDS STATISTIK (Hanya Angka)
+        // PERHITUNGAN DASHBOARD CARDS STATISTIK
         // ==========================================
-
         $statsQuery = Expense::query();
-        if ($authenticatedUserBranch) {
-            $statsQuery->where("branch_id", $authenticatedUserBranch);
-        } else if ($branchId && $branchId !== "all") {
-            $statsQuery->where("branch_id", $branchId);
-        }
+        $applyFilters($statsQuery);
 
         // 1. Total Pengeluaran
         $totalExpenseAmount = (clone $statsQuery)->sum('amount');
 
-        // 2. Pengeluaran Bulan Ini
+        // 2. Pengeluaran Bulan Ini (dalam cakupan filter aktif)
         $monthlyExpenseAmount = (clone $statsQuery)
             ->whereYear('expense_date', now()->year)
             ->whereMonth('expense_date', now()->month)
@@ -75,47 +78,49 @@ class ExpenseController extends Controller
         // 3. Kategori Pengeluaran Dominan
         $topCategoryData = (clone $statsQuery)
             ->select('expense_category_id', DB::raw('SUM(amount) as total'))
+            ->whereNotNull('expense_category_id')
             ->groupBy('expense_category_id')
             ->orderByDesc('total')
             ->with('expenseCategory')
             ->first();
 
         $topCategory = [
-            'name' => $topCategoryData?->expenseCategory?->name ?? 'Belum Ada Data',
+            'name'  => $topCategoryData?->expenseCategory?->name ?? 'Belum Ada Data',
             'total' => $topCategoryData?->total ?? 0,
         ];
 
         // 4. Cabang Terboros
         $topBranchData = (clone $statsQuery)
             ->select('branch_id', DB::raw('SUM(amount) as total'))
+            ->whereNotNull('branch_id')
             ->groupBy('branch_id')
             ->orderByDesc('total')
             ->with('branch')
             ->first();
 
         $topBranch = [
-            'name' => $topBranchData?->branch?->name ?? 'Semua Cabang',
+            'name'  => $topBranchData?->branch?->name ?? 'Semua Cabang',
             'total' => $topBranchData?->total ?? 0,
         ];
 
         return inertia('expense', [
-            "expenses" => $branchData,
-            "allBranches" => Branch::get(['id', 'name']),
-            "branches" => Branch::active()->get(),
-            "branchOptions" => Branch::get(['id', 'name', 'status']),
+            "expenses"          => $branchData,
+            "allBranches"       => Branch::get(['id', 'name']),
+            "branches"          => Branch::active()->get(),
+            "branchOptions"     => Branch::get(['id', 'name', 'status']),
             "expenseCategories" => ExpenseCategory::all(),
-            "dashboardCard" => [
-                "totalExpense" => $totalExpenseAmount,
+            "dashboardCard"     => [
+                "totalExpense"   => $totalExpenseAmount,
                 "monthlyExpense" => $monthlyExpenseAmount,
-                "topCategory" => $topCategory,
-                "topBranch" => $topBranch,
+                "topCategory"    => $topCategory,
+                "topBranch"      => $topBranch,
             ],
             "filters" => $request->only([
                 'min_date',
                 'max_date',
                 'branch_id',
                 'expense_category_id',
-            ])
+            ]),
         ]);
     }
 

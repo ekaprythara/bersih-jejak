@@ -134,7 +134,6 @@ export default function FinancialReport({
 
     const handleDateSelect = (range: DateRange | undefined) => {
         setDateRange(range);
-
         if (!range?.from) return;
 
         const startStr = format(range.from, "yyyy-MM-dd");
@@ -147,7 +146,6 @@ export default function FinancialReport({
         };
 
         form.setData(updatedData);
-
         router.get(index(), updatedData, {
             preserveState: true,
             preserveScroll: true,
@@ -160,6 +158,7 @@ export default function FinancialReport({
             ...form.data,
             branch_id: value,
         };
+
         form.setData(updatedData);
         router.get(index(), updatedData, {
             preserveState: true,
@@ -199,7 +198,8 @@ export default function FinancialReport({
     return (
         <>
             <Head title="Laporan Keuangan" />
-            <div className="p-4">
+
+            <div className="p-4 dark:bg-[#11161d] dark:text-neutral-100">
                 <div className="flex flex-col md:flex-row items-start gap-4 md:items-center md:justify-between mb-8">
                     <Heading
                         title="Laporan Keuangan"
@@ -226,7 +226,7 @@ export default function FinancialReport({
                                                 id="date-range-picker"
                                                 variant="outline"
                                                 type="button"
-                                                className="w-full justify-between text-left font-normal text-xs sm:text-sm bg-white"
+                                                className="w-full justify-between text-left font-normal text-xs sm:text-sm bg-white dark:bg-[#18202a] dark:border-[#283444] dark:text-neutral-100"
                                             >
                                                 <span className="flex items-center truncate">
                                                     <CalendarIcon className="mr-2 size-4 shrink-0 text-muted-foreground" />
@@ -269,7 +269,7 @@ export default function FinancialReport({
                                             </Button>
                                         </PopoverTrigger>
                                         <PopoverContent
-                                            className="w-auto p-0"
+                                            className="w-auto p-0 dark:bg-[#18202a] dark:border-[#283444] dark:text-neutral-100"
                                             align="start"
                                         >
                                             <Calendar
@@ -292,11 +292,11 @@ export default function FinancialReport({
                                     >
                                         <SelectTrigger
                                             id="branch_id"
-                                            className="w-48 bg-white"
+                                            className="w-48 bg-white dark:bg-[#18202a] dark:border-[#283444] dark:text-neutral-100"
                                         >
                                             <SelectValue placeholder="Semua Cabang" />
                                         </SelectTrigger>
-                                        <SelectContent>
+                                        <SelectContent className="dark:bg-[#18202a] dark:border-[#283444] dark:text-neutral-100">
                                             <SelectGroup>
                                                 <SelectItem value="all">
                                                     Semua Cabang
@@ -319,18 +319,18 @@ export default function FinancialReport({
                         ) : (
                             /* Tampilan Info Terkunci untuk Admin */
                             <div className="flex flex-wrap items-center gap-2">
-                                <div className="inline-flex items-center gap-2 rounded-md border bg-muted/50 px-3 py-2 text-sm font-medium text-neutral-700">
+                                <div className="inline-flex items-center gap-2 rounded-md border bg-muted/50 dark:bg-[#18202a] dark:border-[#283444] px-3 py-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">
                                     <CalendarIcon className="w-4 h-4 text-muted-foreground" />
                                     <span>Hari Ini ({formattedToday})</span>
                                 </div>
-                                <div className="inline-flex items-center gap-2 rounded-md border bg-muted/50 px-3 py-2 text-sm font-medium text-neutral-700">
+                                <div className="inline-flex items-center gap-2 rounded-md border bg-muted/50 dark:bg-[#18202a] dark:border-[#283444] px-3 py-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">
                                     <Store className="w-4 h-4 text-muted-foreground" />
                                     <span>{currentBranchName}</span>
                                 </div>
                             </div>
                         )}
 
-                        {/* Reset Filter di samping kiri Ekspor */}
+                        {/* Reset Filter disamping kiri Ekspor */}
                         {isOwner && isFiltered && (
                             <div className="flex items-center h-9 px-1">
                                 <button
@@ -358,6 +358,7 @@ export default function FinancialReport({
                             type="button"
                             variant="outline"
                             onClick={handlePrintPdf}
+                            className="dark:bg-[#18202a] dark:border-[#283444] dark:text-neutral-100"
                         >
                             <Printer className="w-4 h-4 mr-1" />
                             Cetak
@@ -367,44 +368,44 @@ export default function FinancialReport({
                     {/* Kartu Ringkasan */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         {/* 1. Pendapatan Tunai */}
-                        <div className="relative overflow-hidden bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group">
+                        <div className="relative overflow-hidden bg-white dark:bg-[#18202a] border border-neutral-200/80 dark:border-[#283444] rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group">
                             <div className="flex items-start justify-between">
                                 <div className="flex flex-col space-y-1">
-                                    <span className="font-semibold text-neutral-400 uppercase text-xs tracking-wider">
+                                    <span className="font-semibold text-neutral-400 dark:text-neutral-400 uppercase text-xs tracking-wider">
                                         Pendapatan Tunai
                                     </span>
-                                    <span className="text-sm text-neutral-700 font-semibold">
+                                    <span className="text-sm text-neutral-700 dark:text-neutral-300 font-semibold">
                                         Tunai
                                     </span>
                                 </div>
-                                <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-lg group-hover:scale-110 transition-transform duration-300">
+                                <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 rounded-lg group-hover:scale-110 transition-transform duration-300">
                                     <Wallet className="w-5 h-5" />
                                 </div>
                             </div>
                             <div className="mt-4 pt-3">
-                                <span className="text-xl font-bold text-neutral-900 tracking-tight tabular-nums">
+                                <span className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight tabular-nums">
                                     {formatRupiah(summary.cashRevenue)}
                                 </span>
                             </div>
                         </div>
 
                         {/* 2. Pendapatan Digital */}
-                        <div className="relative overflow-hidden bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group">
+                        <div className="relative overflow-hidden bg-white dark:bg-[#18202a] border border-neutral-200/80 dark:border-[#283444] rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group">
                             <div className="flex items-start justify-between">
                                 <div className="flex flex-col space-y-1">
-                                    <span className="font-semibold text-neutral-400 uppercase text-xs tracking-wider">
+                                    <span className="font-semibold text-neutral-400 dark:text-neutral-400 uppercase text-xs tracking-wider">
                                         Pendapatan Digital
                                     </span>
-                                    <span className="text-sm text-neutral-700 font-semibold">
+                                    <span className="text-sm text-neutral-700 dark:text-neutral-300 font-semibold">
                                         Transfer & QRIS
                                     </span>
                                 </div>
-                                <div className="p-2.5 bg-blue-50 text-blue-600 rounded-lg group-hover:scale-110 transition-transform duration-300">
+                                <div className="p-2.5 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 rounded-lg group-hover:scale-110 transition-transform duration-300">
                                     <CreditCard className="w-5 h-5" />
                                 </div>
                             </div>
                             <div className="mt-4 pt-3">
-                                <span className="text-xl font-bold text-neutral-900 tracking-tight tabular-nums">
+                                <span className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight tabular-nums">
                                     {formatRupiah(
                                         summary.digitalRevenue.transferRevenue +
                                             summary.digitalRevenue.qrisRevenue,
@@ -414,44 +415,44 @@ export default function FinancialReport({
                         </div>
 
                         {/* 3. Total Beban Usaha */}
-                        <div className="relative overflow-hidden bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group">
+                        <div className="relative overflow-hidden bg-white dark:bg-[#18202a] border border-neutral-200/80 dark:border-[#283444] rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group">
                             <div className="flex items-start justify-between">
                                 <div className="flex flex-col space-y-1">
-                                    <span className="font-semibold text-neutral-400 uppercase text-xs tracking-wider">
+                                    <span className="font-semibold text-neutral-400 dark:text-neutral-400 uppercase text-xs tracking-wider">
                                         Total Beban Usaha
                                     </span>
-                                    <span className="text-sm font-semibold text-neutral-700">
+                                    <span className="text-sm font-semibold text-neutral-700 dark:text-neutral-300">
                                         Pengeluaran
                                     </span>
                                 </div>
-                                <div className="p-2.5 bg-rose-50 text-rose-600 rounded-lg group-hover:scale-110 transition-transform duration-300">
+                                <div className="p-2.5 bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 rounded-lg group-hover:scale-110 transition-transform duration-300">
                                     <ReceiptText className="w-5 h-5" />
                                 </div>
                             </div>
                             <div className="mt-4 pt-3">
-                                <span className="text-xl font-bold text-neutral-900 tracking-tight tabular-nums">
+                                <span className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight tabular-nums">
                                     {formatRupiah(summary.totalExpense)}
                                 </span>
                             </div>
                         </div>
 
                         {/* 4. Laba Bersih Outlet */}
-                        <div className="relative overflow-hidden bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group">
+                        <div className="relative overflow-hidden bg-white dark:bg-[#18202a] border border-neutral-200/80 dark:border-[#283444] rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group">
                             <div className="flex items-start justify-between">
                                 <div className="flex flex-col space-y-1">
-                                    <span className="font-semibold text-neutral-400 uppercase text-xs tracking-wider">
+                                    <span className="font-semibold text-neutral-400 dark:text-neutral-400 uppercase text-xs tracking-wider">
                                         Laba Bersih
                                     </span>
-                                    <span className="text-sm font-semibold text-neutral-700">
+                                    <span className="text-sm font-semibold text-neutral-700 dark:text-neutral-300">
                                         Pendapatan Bersih
                                     </span>
                                 </div>
-                                <div className="p-2.5 bg-indigo-50 text-indigo-600 rounded-lg group-hover:scale-110 transition-transform duration-300">
+                                <div className="p-2.5 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 rounded-lg group-hover:scale-110 transition-transform duration-300">
                                     <TrendingUp className="w-5 h-5" />
                                 </div>
                             </div>
                             <div className="mt-4 pt-3">
-                                <span className="text-xl font-bold text-neutral-900 tracking-tight tabular-nums">
+                                <span className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight tabular-nums">
                                     {formatRupiah(summary.netProfit)}
                                 </span>
                             </div>
@@ -459,28 +460,28 @@ export default function FinancialReport({
                     </div>
 
                     {/* Rincian Laba Bersih */}
-                    <div className="bg-white border border-neutral-200/80 rounded-xl p-6 shadow-xs space-y-6">
-                        <div className="flex items-center justify-between pb-2 border-b border-neutral-100">
-                            <h2 className="text-base font-semibold text-neutral-800">
+                    <div className="bg-white dark:bg-[#18202a] border border-neutral-200/80 dark:border-[#283444] rounded-xl p-6 shadow-xs space-y-6">
+                        <div className="flex items-center justify-between pb-2 border-b border-neutral-100 dark:border-[#283444]">
+                            <h2 className="text-base font-semibold text-neutral-800 dark:text-white">
                                 Laporan Laba Bersih
                             </h2>
                         </div>
 
                         {/* Section 1: Pendapatan */}
                         <div className="space-y-3">
-                            <span className="font-bold text-sm text-neutral-900 block">
+                            <span className="font-bold text-sm text-neutral-900 dark:text-white block">
                                 Pendapatan
                             </span>
-                            <div className="flex flex-col gap-2.5 pl-4 text-sm text-neutral-600">
+                            <div className="flex flex-col gap-2.5 pl-4 text-sm text-neutral-600 dark:text-neutral-300">
                                 <div className="flex justify-between items-center">
                                     <span>Pendapatan Cash</span>
-                                    <span className="font-medium text-neutral-800 tabular-nums">
+                                    <span className="font-medium text-neutral-800 dark:text-neutral-100 tabular-nums">
                                         {formatRupiah(summary.cashRevenue)}
                                     </span>
                                 </div>
                                 <div className="flex justify-between items-center">
                                     <span>Pendapatan Transfer</span>
-                                    <span className="font-medium text-neutral-800 tabular-nums">
+                                    <span className="font-medium text-neutral-800 dark:text-neutral-100 tabular-nums">
                                         {formatRupiah(
                                             summary.digitalRevenue
                                                 .transferRevenue,
@@ -489,15 +490,15 @@ export default function FinancialReport({
                                 </div>
                                 <div className="flex justify-between items-center">
                                     <span>Pendapatan QRIS</span>
-                                    <span className="font-medium text-neutral-800 tabular-nums">
+                                    <span className="font-medium text-neutral-800 dark:text-neutral-100 tabular-nums">
                                         {formatRupiah(
                                             summary.digitalRevenue.qrisRevenue,
                                         )}
                                     </span>
                                 </div>
-                                <div className="flex justify-between items-center pt-1 border-t border-dashed border-neutral-200">
+                                <div className="flex justify-between items-center pt-1 border-t border-dashed border-neutral-200 dark:border-[#283444]">
                                     <span>Total Diskon Diberikan</span>
-                                    <span className="font-medium text-amber-700 tabular-nums">
+                                    <span className="font-medium text-amber-700 dark:text-amber-400 tabular-nums">
                                         {formatRupiah(
                                             summary.totalDiscount ?? 0,
                                         )}
@@ -506,24 +507,24 @@ export default function FinancialReport({
                             </div>
                         </div>
 
-                        <Separator className="bg-neutral-100" />
+                        <Separator className="bg-neutral-100 dark:bg-[#283444]" />
 
                         {/* Subtotal Pendapatan */}
-                        <div className="flex justify-between items-center text-sm font-bold text-neutral-900 py-0.5">
+                        <div className="flex justify-between items-center text-sm font-bold text-neutral-900 dark:text-white py-0.5">
                             <span>Total Pendapatan</span>
                             <span className="text-base tabular-nums">
                                 {formatRupiah(summary.totalRevenue)}
                             </span>
                         </div>
 
-                        <Separator className="bg-neutral-100" />
+                        <Separator className="bg-neutral-100 dark:bg-[#283444]" />
 
                         {/* Section 2: Pengeluaran */}
                         <div className="space-y-3">
-                            <span className="font-bold text-sm text-neutral-900 block">
+                            <span className="font-bold text-sm text-neutral-900 dark:text-white block">
                                 Pengeluaran
                             </span>
-                            <div className="flex flex-col gap-2.5 pl-4 text-sm text-neutral-600">
+                            <div className="flex flex-col gap-2.5 pl-4 text-sm text-neutral-600 dark:text-neutral-300">
                                 {summary.expenses &&
                                 summary.expenses.filter(
                                     (expense) => expense.amount > 0,
@@ -536,7 +537,7 @@ export default function FinancialReport({
                                                 className="flex justify-between items-center"
                                             >
                                                 <span>{expense.name}</span>
-                                                <span className="font-medium text-neutral-800 tabular-nums">
+                                                <span className="font-medium text-neutral-800 dark:text-neutral-100 tabular-nums">
                                                     {formatRupiah(
                                                         expense.amount,
                                                     )}
@@ -544,54 +545,54 @@ export default function FinancialReport({
                                             </div>
                                         ))
                                 ) : (
-                                    <span className="italic text-neutral-400">
+                                    <span className="italic text-neutral-400 dark:text-neutral-500">
                                         Tidak ada data pengeluaran
                                     </span>
                                 )}
                             </div>
                         </div>
 
-                        <Separator className="bg-neutral-100" />
+                        <Separator className="bg-neutral-100 dark:bg-[#283444]" />
 
                         {/* Subtotal Pengeluaran */}
-                        <div className="flex justify-between items-center text-sm font-bold text-neutral-900 py-0.5">
+                        <div className="flex justify-between items-center text-sm font-bold text-neutral-900 dark:text-white py-0.5">
                             <span>Total Pengeluaran</span>
                             <span className="text-base tabular-nums">
                                 {formatRupiah(summary.totalExpense)}
                             </span>
                         </div>
 
-                        <Separator className="bg-neutral-100" />
+                        <Separator className="bg-neutral-100 dark:bg-[#283444]" />
 
                         {/* Section 3: Ringkasan Akhir */}
                         <div className="space-y-3">
-                            <span className="font-bold text-sm text-neutral-900 block">
+                            <span className="font-bold text-sm text-neutral-900 dark:text-white block">
                                 Ringkasan
                             </span>
-                            <div className="flex flex-col gap-2.5 pl-4 text-sm text-neutral-600">
+                            <div className="flex flex-col gap-2.5 pl-4 text-sm text-neutral-600 dark:text-neutral-300">
                                 <div className="flex justify-between items-center">
                                     <span>Total Pendapatan</span>
-                                    <span className="font-medium text-neutral-800 tabular-nums">
+                                    <span className="font-medium text-neutral-800 dark:text-neutral-100 tabular-nums">
                                         {formatRupiah(summary.totalRevenue)}
                                     </span>
                                 </div>
                                 <div className="flex justify-between items-center">
                                     <span>Total Pengeluaran</span>
-                                    <span className="font-medium text-neutral-800 tabular-nums">
+                                    <span className="font-medium text-neutral-800 dark:text-neutral-100 tabular-nums">
                                         {formatRupiah(summary.totalExpense)}
                                     </span>
                                 </div>
                             </div>
                         </div>
 
-                        <Separator className="bg-neutral-100" />
+                        <Separator className="bg-neutral-100 dark:bg-[#283444]" />
 
                         {/* Grand Total Laba Bersih */}
                         <div
                             className={`flex justify-between items-center text-sm font-bold p-3 rounded-lg border ${
                                 summary.netProfit >= 0
-                                    ? "text-emerald-700 bg-emerald-50/60 border-emerald-100"
-                                    : "text-rose-700 bg-rose-50/60 border-rose-100"
+                                    ? "text-emerald-700 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/50 border-emerald-100 dark:border-emerald-900/60"
+                                    : "text-rose-700 dark:text-rose-400 bg-rose-50/60 dark:bg-rose-950/50 border-rose-100 dark:border-rose-900/60"
                             }`}
                         >
                             <span>Total Laba Bersih</span>

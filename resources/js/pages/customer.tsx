@@ -62,7 +62,7 @@ export default function Customer({
             header: "Nama",
             accessorKey: "name",
             cell: ({ row }) => (
-                <div className="min-w-[160px] max-w-[220px] sm:max-w-xs md:max-w-md font-medium text-xs sm:text-sm whitespace-normal break-words leading-relaxed">
+                <div className="min-w-40 max-w-55 sm:max-w-xs md:max-w-md font-medium text-xs sm:text-sm whitespace-normal wrap-break-word leading-relaxed">
                     {row.original.name || "-"}
                 </div>
             ),
@@ -113,7 +113,7 @@ export default function Customer({
 
                 return (
                     <span className="text-xs sm:text-sm tabular-nums whitespace-nowrap">
-                        {`${day}-${month}-${year}`}
+                        {`${year}-${month}-${day}`}
                     </span>
                 );
             },
@@ -175,88 +175,88 @@ export default function Customer({
                 {/* Card */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full mb-6">
                     {/* 1. Total Anggota */}
-                    <div className="relative overflow-hidden bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
+                    <div className="relative overflow-hidden bg-white dark:bg-[#18202a] border border-neutral-200/80 dark:border-[#283444] rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
                         <div className="flex items-start justify-between gap-2">
                             <div className="flex flex-col space-y-1 overflow-hidden">
-                                <span className="font-semibold text-neutral-400 uppercase text-xs tracking-wider truncate">
+                                <span className="font-semibold text-neutral-400 dark:text-neutral-400 uppercase text-xs tracking-wider truncate">
                                     Total Anggota
                                 </span>
-                                <span className="text-sm text-neutral-700 font-semibold truncate">
+                                <span className="text-sm text-neutral-700 dark:text-neutral-300 font-semibold truncate">
                                     Keseluruhan
                                 </span>
                             </div>
-                            <div className="p-2.5 bg-blue-50 text-blue-600 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
+                            <div className="p-2.5 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
                                 <Users className="w-5 h-5" />
                             </div>
                         </div>
                         <div className="mt-4 pt-3">
-                            <span className="text-xl font-bold text-neutral-900 tracking-tight block truncate">
+                            <span className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight block truncate">
                                 {card.total_customers}
                             </span>
                         </div>
                     </div>
 
                     {/* 2. Anggota Baru */}
-                    <div className="relative overflow-hidden bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
+                    <div className="relative overflow-hidden bg-white dark:bg-[#18202a] border border-neutral-200/80 dark:border-[#283444] rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
                         <div className="flex items-start justify-between gap-2">
                             <div className="flex flex-col space-y-1 overflow-hidden">
-                                <span className="font-semibold text-neutral-400 uppercase text-xs tracking-wider truncate">
+                                <span className="font-semibold text-neutral-400 dark:text-neutral-400 uppercase text-xs tracking-wider truncate">
                                     Anggota Baru
                                 </span>
-                                <span className="text-sm text-neutral-700 font-semibold truncate">
+                                <span className="text-sm text-neutral-700 dark:text-neutral-300 font-semibold truncate">
                                     7 Hari Terakhir
                                 </span>
                             </div>
-                            <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
+                            <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
                                 <UserPlus className="w-5 h-5" />
                             </div>
                         </div>
                         <div className="mt-4 pt-3">
-                            <span className="text-xl font-bold text-emerald-600 tracking-tight block truncate">
+                            <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400 tracking-tight block truncate">
                                 +{card.new_customers}
                             </span>
                         </div>
                     </div>
 
                     {/* 3. Loyalitas / Pelanggan Setia */}
-                    <div className="relative overflow-hidden bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
+                    <div className="relative overflow-hidden bg-white dark:bg-[#18202a] border border-neutral-200/80 dark:border-[#283444] rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
                         <div className="flex items-start justify-between gap-2">
                             <div className="flex flex-col space-y-1 overflow-hidden">
-                                <span className="font-semibold text-neutral-400 uppercase text-xs tracking-wider truncate">
+                                <span className="font-semibold text-neutral-400 dark:text-neutral-400 uppercase text-xs tracking-wider truncate">
                                     Loyalitas
                                 </span>
-                                <span className="text-sm font-semibold text-neutral-700 truncate">
+                                <span className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 truncate">
                                     Pelanggan Setia
                                 </span>
                             </div>
-                            <div className="p-2.5 bg-amber-50 text-amber-600 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
+                            <div className="p-2.5 bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
                                 <Award className="w-5 h-5" />
                             </div>
                         </div>
                         <div className="mt-4 pt-3">
-                            <span className="text-xl font-bold text-neutral-900 tracking-tight block truncate">
+                            <span className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight block truncate">
                                 {card.loyal_customers}
                             </span>
                         </div>
                     </div>
 
                     {/* 4. Rata-rata Transaksi */}
-                    <div className="relative overflow-hidden bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
+                    <div className="relative overflow-hidden bg-white dark:bg-[#18202a] border border-neutral-200/80 dark:border-[#283444] rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
                         <div className="flex items-start justify-between gap-2">
                             <div className="flex flex-col space-y-1 overflow-hidden">
-                                <span className="font-semibold text-neutral-400 uppercase text-xs tracking-wider truncate">
+                                <span className="font-semibold text-neutral-400 dark:text-neutral-400 uppercase text-xs tracking-wider truncate">
                                     Transaksi
                                 </span>
-                                <span className="text-sm font-semibold text-neutral-700 truncate">
+                                <span className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 truncate">
                                     Rata-rata per orang
                                 </span>
                             </div>
-                            <div className="p-2.5 bg-purple-50 text-purple-600 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
+                            <div className="p-2.5 bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
                                 <Repeat className="w-5 h-5" />
                             </div>
                         </div>
                         <div className="mt-4 pt-3">
-                            <span className="text-xl font-bold text-neutral-900 tracking-tight block truncate">
+                            <span className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight block truncate">
                                 {card.avg_transactions}
                             </span>
                         </div>

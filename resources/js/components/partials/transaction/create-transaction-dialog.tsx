@@ -208,6 +208,9 @@ export const CreateTransactionDialog = ({
                                             <ComboboxInput
                                                 placeholder="Pilih Pelanggan"
                                                 showClear
+                                                aria-invalid={
+                                                    !!form.errors.customer_id
+                                                }
                                             />
                                             <ComboboxContent className="pointer-events-auto">
                                                 <ComboboxEmpty>
@@ -307,7 +310,7 @@ export const CreateTransactionDialog = ({
                             <Field data-invalid={!!form.errors.shoe_count}>
                                 <Label
                                     htmlFor="shoe_count"
-                                    className="text-xs font-medium text-muted-foreground"
+                                    className="text-xs font-medium"
                                 >
                                     Jumlah Sepatu (Pasang)
                                 </Label>
@@ -454,7 +457,7 @@ export const CreateTransactionDialog = ({
                                         >
                                             <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
                                             {today ? (
-                                                format(today, "dd-MM-yyyy")
+                                                format(today, "yyyy-MM-dd")
                                             ) : (
                                                 <span>Pilih Tanggal</span>
                                             )}
@@ -473,23 +476,26 @@ export const CreateTransactionDialog = ({
                                 />
                             </Field>
 
-                            <Field data-invalid={!!form.errors.pickup_date}>
+                            <Field
+                                data-invalid={!!form.errors.pickup_date}
+                                className="group/field"
+                            >
                                 <Label htmlFor="pickup_date">
                                     Tanggal Diambil
                                 </Label>
                                 <Popover>
-                                    <PopoverTrigger asChild>
+                                    <PopoverTrigger
+                                        aria-invalid={!!form.errors.pickup_date}
+                                        asChild
+                                    >
                                         <Button
                                             variant="outline"
                                             data-empty={!pickupDate}
-                                            className="justify-start text-left font-normal data-[empty=true]:text-muted-foreground w-full"
-                                            aria-invalid={
-                                                !!form.errors.pickup_date
-                                            }
+                                            className="justify-start text-left font-normal data-[empty=true]:text-muted-foreground w-full group-data-[invalid=true]/field:border-destructive! group-data-[invalid=true]/field:ring-2 group-data-[invalid=true]/field:ring-destructive/20"
                                         >
                                             <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
                                             {pickupDate ? (
-                                                format(pickupDate, "dd-MM-yyyy")
+                                                format(pickupDate, "yyyy-MM-dd")
                                             ) : (
                                                 <span>Pilih Tanggal</span>
                                             )}
@@ -601,7 +607,7 @@ export const CreateTransactionDialog = ({
                     <div className="flex items-center justify-end gap-2 pt-4 border-t">
                         <DialogClose asChild>
                             <Button variant="outline" type="button">
-                                Cancel
+                                Batal
                             </Button>
                         </DialogClose>
                         <Button type="submit" disabled={form.processing}>

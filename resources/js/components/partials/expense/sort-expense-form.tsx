@@ -264,7 +264,7 @@ const SortExpenseForm = ({
                                                                                 locale: id,
                                                                             },
                                                                         )}{" "}
-                                                                        s/d{" "}
+                                                                        →{" "}
                                                                         {format(
                                                                             dateRange.to,
                                                                             "yyyy-MM-dd",
@@ -410,7 +410,7 @@ const SortExpenseForm = ({
                                             </FieldContent>
                                         )}
                                     </FieldGroup>
-                                    <DialogFooter className="gap-2 sm:gap-0">
+                                    <DialogFooter>
                                         <DialogClose asChild>
                                             <Button
                                                 variant="outline"
@@ -468,7 +468,7 @@ const SortExpenseForm = ({
                                         <span>
                                             Tanggal: {filters.min_date}{" "}
                                             {filters.max_date
-                                                ? `sampai ${filters.max_date}`
+                                                ? `→ ${filters.max_date}`
                                                 : ""}
                                         </span>
                                     </Badge>

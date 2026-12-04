@@ -132,7 +132,7 @@ export const CreateExpenseDialog = ({
                                     >
                                         <CalendarIcon className="mr-2 h-4 w-4" />
                                         {date ? (
-                                            format(date, "dd-MM-yyyy")
+                                            format(date, "yyyy-MM-dd")
                                         ) : (
                                             <span>Pilih Tanggal</span>
                                         )}
@@ -264,15 +264,15 @@ export const CreateExpenseDialog = ({
                                     htmlFor="image"
                                     className={`group relative flex min-h-40 w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-2 text-center transition-all ${
                                         form.errors.image
-                                            ? "border-red-500 bg-red-50/10 hover:border-red-600" // <-- Style saat terjadi error
-                                            : "border-gray-200 bg-gray-50/50 hover:border-gray-400 hover:bg-gray-50" // <-- Style normal
+                                            ? "border-red-500 bg-red-50/10 hover:border-red-600 dark:border-red-500/80 dark:bg-red-950/20 dark:hover:border-red-400" // <-- Style saat terjadi error
+                                            : "border-gray-200 bg-gray-50/50 hover:border-gray-400 hover:bg-gray-50 dark:border-[#283444] dark:bg-[#18202a]/70 dark:hover:border-[#3a4b63] dark:hover:bg-[#18202a]" // <-- Style normal
                                     }`}
                                 >
                                     {!previewImage ? (
                                         <div className="flex flex-col items-center gap-4">
-                                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-white shadow-xs transition-colors group-hover:border-gray-400">
+                                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-white shadow-xs transition-colors group-hover:border-gray-400 dark:border-[#2e3c50] dark:bg-[#11161d] dark:group-hover:border-[#435773]">
                                                 <svg
-                                                    className="h-6 w-6 text-gray-400 transition-colors group-hover:text-gray-600"
+                                                    className="h-6 w-6 text-gray-400 transition-colors group-hover:text-gray-600 dark:text-neutral-400 dark:group-hover:text-neutral-200"
                                                     fill="none"
                                                     stroke="currentColor"
                                                     strokeWidth="1.5"
@@ -287,21 +287,21 @@ export const CreateExpenseDialog = ({
                                                 </svg>
                                             </div>
                                             <div className="flex flex-col gap-1">
-                                                <p className="text-xs font-medium text-gray-600">
+                                                <p className="text-xs font-medium text-gray-600 dark:text-neutral-300">
                                                     Choose image or drag and
                                                     drop it here.
                                                 </p>
-                                                <p className="text-xs text-gray-400">
+                                                <p className="text-xs text-gray-400 dark:text-neutral-500">
                                                     PNG, JPG, dan WEBP. Max 2MB.
                                                 </p>
                                             </div>
                                         </div>
                                     ) : (
                                         <div
-                                            className={`relative w-full overflow-hidden rounded-xl bg-white p-2 border ${
+                                            className={`relative w-full overflow-hidden rounded-xl bg-white p-2 border dark:bg-[#11161d] ${
                                                 form.errors.image
-                                                    ? "border-red-500"
-                                                    : "border-gray-100"
+                                                    ? "border-red-500 dark:border-red-500/80"
+                                                    : "border-gray-100 dark:border-[#283444]"
                                             }`}
                                         >
                                             <img
@@ -310,7 +310,7 @@ export const CreateExpenseDialog = ({
                                                 className="h-44 w-full object-contain"
                                             />
                                             <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-                                                <span className="rounded-lg bg-white/90 px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm">
+                                                <span className="rounded-lg bg-white/90 px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm dark:bg-[#18202a]/95 dark:text-neutral-100">
                                                     Klik untuk mengganti
                                                 </span>
                                             </div>
@@ -333,7 +333,7 @@ export const CreateExpenseDialog = ({
                     <DialogFooter>
                         <DialogClose asChild>
                             <Button variant="outline" type="button">
-                                Cancel
+                                Batal
                             </Button>
                         </DialogClose>
                         <Button type="submit" disabled={form.processing}>

@@ -312,7 +312,7 @@ const SortTransactionForm = ({
                                                                                 locale: id,
                                                                             },
                                                                         )}{" "}
-                                                                        s/d{" "}
+                                                                        →{" "}
                                                                         {format(
                                                                             dateRange.to,
                                                                             "yyyy-MM-dd",
@@ -607,7 +607,7 @@ const SortTransactionForm = ({
                                             </Select>
                                         </FieldContent>
                                     </FieldGroup>
-                                    <DialogFooter className="gap-2 sm:gap-0">
+                                    <DialogFooter>
                                         <DialogClose asChild>
                                             <Button
                                                 variant="outline"
@@ -667,7 +667,7 @@ const SortTransactionForm = ({
                                         <span>
                                             Tanggal: {filters.min_date}{" "}
                                             {filters.max_date
-                                                ? `s/d ${filters.max_date}`
+                                                ? `→ ${filters.max_date}`
                                                 : ""}
                                         </span>
                                     </Badge>

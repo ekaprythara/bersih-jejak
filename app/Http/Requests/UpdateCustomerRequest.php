@@ -31,8 +31,7 @@ class UpdateCustomerRequest extends FormRequest
             // Mengabaikan pengecekan unique untuk phone_number milik customer yang sedang diedit
             'phone_number' => [
                 'required',
-                'string',
-                'max:20',
+                'numeric',
                 Rule::unique('customers', 'phone_number')->ignore($customerId),
             ],
             'notes'        => ['nullable', 'string', 'max:1000'],
@@ -48,8 +47,7 @@ class UpdateCustomerRequest extends FormRequest
             'name.max'              => 'Nama pelanggan maksimal :max karakter.',
 
             'phone_number.required' => 'Nomor telepon wajib diisi.',
-            'phone_number.string'   => 'Nomor telepon harus berupa teks.',
-            'phone_number.max'      => 'Nomor telepon maksimal :max karakter.',
+            'phone_number.numeric'  => 'Nomor telepon harus berupa angka.',
             'phone_number.unique'   => 'Nomor telepon ini sudah digunakan oleh pelanggan lain.',
 
             'notes.string'          => 'Catatan harus berupa teks.',

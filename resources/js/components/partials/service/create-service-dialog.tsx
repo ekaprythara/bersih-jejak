@@ -61,7 +61,7 @@ export const CreateServiceDialog = () => {
                     </DialogHeader>
 
                     <FieldGroup>
-                        <Field>
+                        <Field data-invalid={!!form.errors.name}>
                             <Label htmlFor="name">Nama</Label>
                             <Input
                                 id="name"
@@ -71,10 +71,12 @@ export const CreateServiceDialog = () => {
                                 onChange={(e) =>
                                     form.setData("name", e.target.value)
                                 }
+                                aria-invalid={!!form.errors.name}
                             />
                             <InputError message={form.errors.name} />
                         </Field>
-                        <Field>
+
+                        <Field data-invalid={!!form.errors.price}>
                             <Label htmlFor="price">Harga (Rp.)</Label>
                             <Input
                                 id="price"
@@ -87,10 +89,12 @@ export const CreateServiceDialog = () => {
                                 onChange={(e) =>
                                     form.setData("price", e.target.value)
                                 }
+                                aria-invalid={!!form.errors.price}
                             />
                             <InputError message={form.errors.price} />
                         </Field>
-                        <Field>
+
+                        <Field data-invalid={!!form.errors.estimated_days}>
                             <Label htmlFor="estimated_days">
                                 Estimasi (Hari)
                             </Label>
@@ -108,6 +112,7 @@ export const CreateServiceDialog = () => {
                                         e.target.value,
                                     )
                                 }
+                                aria-invalid={!!form.errors.estimated_days}
                             />
                             <InputError message={form.errors.estimated_days} />
                         </Field>
@@ -116,7 +121,7 @@ export const CreateServiceDialog = () => {
                     <DialogFooter>
                         <DialogClose asChild>
                             <Button variant="outline" type="button">
-                                Cancel
+                                Batal
                             </Button>
                         </DialogClose>
                         <Button type="submit" disabled={form.processing}>

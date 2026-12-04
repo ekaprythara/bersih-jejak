@@ -36,7 +36,7 @@ import {
 } from "@/components/ui/popover";
 import { format, parseISO } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
-import { CalendarIcon, SquarePen } from "lucide-react";
+import { CalendarIcon, ExternalLink, SquarePen } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { update } from "@/routes/expenses";
 import { useAuth } from "@/hooks/use-auth";
@@ -114,7 +114,8 @@ export const UpdateExpenseDialog = ({
                     <SquarePen />
                 </Button>
             </DialogTrigger>
-            <DialogContent className="max-h-[90dvh] overflow-y-auto overscroll-contain scrollbar-none">
+
+            <DialogContent className="max-h-[90dvh] overflow-y-auto overscroll-contain scrollbar-none dark:bg-[#11161d] dark:border-[#283444] dark:text-neutral-100">
                 <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                     <DialogHeader>
                         <DialogTitle>Edit Pengeluaran</DialogTitle>
@@ -134,20 +135,20 @@ export const UpdateExpenseDialog = ({
                                     <Button
                                         variant="outline"
                                         data-empty={!date}
-                                        className="justify-start text-left font-normal data-[empty=true]:text-muted-foreground w-full"
+                                        className="justify-start text-left font-normal data-[empty=true]:text-muted-foreground w-full dark:bg-[#18202a] dark:border-[#283444] dark:text-neutral-100"
                                         aria-invalid={
                                             !!form.errors.expense_date
                                         }
                                     >
                                         <CalendarIcon className="mr-2 h-4 w-4" />
                                         {date ? (
-                                            format(date, "dd-MM-yyyy")
+                                            format(date, "yyyy-MM-dd")
                                         ) : (
                                             <span>Pilih Tanggal</span>
                                         )}
                                     </Button>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0">
+                                <PopoverContent className="w-auto p-0 dark:bg-[#18202a] dark:border-[#283444] dark:text-neutral-100">
                                     <Calendar
                                         mode="single"
                                         selected={date}
@@ -205,14 +206,14 @@ export const UpdateExpenseDialog = ({
                             >
                                 <SelectTrigger
                                     id="expense_category_id"
-                                    className="w-full"
+                                    className="w-full dark:bg-[#18202a] dark:border-[#283444] dark:text-neutral-100"
                                     aria-invalid={
                                         !!form.errors.expense_category_id
                                     }
                                 >
                                     <SelectValue placeholder="Pilih Kategori..." />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent className="dark:bg-[#18202a] dark:border-[#283444] dark:text-neutral-100">
                                     <SelectGroup>
                                         {expenseCategories.map((category) => (
                                             <SelectItem
@@ -244,12 +245,12 @@ export const UpdateExpenseDialog = ({
                                 >
                                     <SelectTrigger
                                         id="branch_id"
-                                        className="w-full"
+                                        className="w-full dark:bg-[#18202a] dark:border-[#283444] dark:text-neutral-100"
                                         aria-invalid={!!form.errors.branch_id}
                                     >
                                         <SelectValue placeholder="Pilih Cabang..." />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent className="dark:bg-[#18202a] dark:border-[#283444] dark:text-neutral-100">
                                         <SelectGroup>
                                             {branches.map((branch) => (
                                                 <SelectItem
@@ -271,25 +272,38 @@ export const UpdateExpenseDialog = ({
                             </Field>
                         )}
 
-                        {/* Field Upload/Preview Gambar */}
+                        {/* Field Upload / Preview Gambar */}
                         <Field>
-                            <Label htmlFor="image-edit">
-                                Lampiran Nota/Struk (Opsional)
-                            </Label>
+                            <div className="flex items-center justify-between gap-2">
+                                <Label htmlFor="image-edit">
+                                    Lampiran Nota/Struk (Opsional)
+                                </Label>
+                                {previewImage && (
+                                    <a
+                                        href={previewImage}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                                    >
+                                        <span>Lihat Full</span>
+                                        <ExternalLink className="h-3 w-3" />
+                                    </a>
+                                )}
+                            </div>
                             <div className="mt-2 w-full">
                                 <label
                                     htmlFor="image-edit"
                                     className={`group relative flex min-h-40 w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-2 text-center transition-all ${
                                         form.errors.image
-                                            ? "border-red-500 bg-red-50/10 hover:border-red-600"
-                                            : "border-gray-200 bg-gray-50/50 hover:border-gray-400 hover:bg-gray-50"
+                                            ? "border-red-500 bg-red-50/10 hover:border-red-600 dark:border-red-500/80 dark:bg-red-950/20 dark:hover:border-red-400"
+                                            : "border-gray-200 bg-gray-50/50 hover:border-gray-400 hover:bg-gray-50 dark:border-[#283444] dark:bg-[#18202a]/70 dark:hover:border-[#3a4b63] dark:hover:bg-[#18202a]"
                                     }`}
                                 >
                                     {!previewImage ? (
                                         <div className="flex flex-col items-center gap-4">
-                                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-white shadow-xs transition-colors group-hover:border-gray-400">
+                                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-white shadow-xs transition-colors group-hover:border-gray-400 dark:border-[#2e3c50] dark:bg-[#11161d] dark:group-hover:border-[#435773]">
                                                 <svg
-                                                    className="h-6 w-6 text-gray-400 transition-colors group-hover:text-gray-600"
+                                                    className="h-6 w-6 text-gray-400 transition-colors group-hover:text-gray-600 dark:text-neutral-400 dark:group-hover:text-neutral-200"
                                                     fill="none"
                                                     stroke="currentColor"
                                                     strokeWidth="1.5"
@@ -304,21 +318,21 @@ export const UpdateExpenseDialog = ({
                                                 </svg>
                                             </div>
                                             <div className="flex flex-col gap-1">
-                                                <p className="text-xs font-medium text-gray-600">
+                                                <p className="text-xs font-medium text-gray-600 dark:text-neutral-300">
                                                     Choose image or drag and
                                                     drop it here.
                                                 </p>
-                                                <p className="text-xs text-gray-400">
+                                                <p className="text-xs text-gray-400 dark:text-neutral-500">
                                                     PNG, JPG, dan WEBP. Max 2MB.
                                                 </p>
                                             </div>
                                         </div>
                                     ) : (
                                         <div
-                                            className={`relative w-full overflow-hidden rounded-xl bg-white p-2 border ${
+                                            className={`relative w-full overflow-hidden rounded-xl bg-white p-2 border dark:bg-[#11161d] ${
                                                 form.errors.image
-                                                    ? "border-red-500"
-                                                    : "border-gray-100"
+                                                    ? "border-red-500 dark:border-red-500/80"
+                                                    : "border-gray-100 dark:border-[#283444]"
                                             }`}
                                         >
                                             <img
@@ -327,7 +341,7 @@ export const UpdateExpenseDialog = ({
                                                 className="h-44 w-full object-contain"
                                             />
                                             <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-                                                <span className="rounded-lg bg-white/90 px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm">
+                                                <span className="rounded-lg bg-white/90 px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm dark:bg-[#18202a]/95 dark:text-neutral-100">
                                                     Klik untuk mengganti
                                                 </span>
                                             </div>

@@ -24,7 +24,7 @@ class StoreCustomerRequest extends FormRequest
     {
         return [
             'name'         => ['required', 'string', 'max:255'],
-            'phone_number' => ['required', 'string', 'max:20', 'unique:customers,phone_number'],
+            'phone_number' => ['required', 'numeric', 'unique:customers,phone_number'],
             'notes'        => ['nullable', 'string', 'max:1000'],
             'status'       => ['nullable', 'boolean'],
         ];
@@ -38,8 +38,7 @@ class StoreCustomerRequest extends FormRequest
             'name.max'              => 'Nama pelanggan maksimal :max karakter.',
 
             'phone_number.required' => 'Nomor telepon wajib diisi.',
-            'phone_number.string'   => 'Nomor telepon harus berupa teks.',
-            'phone_number.max'      => 'Nomor telepon maksimal :max karakter.',
+            'phone_number.numeric'  => 'Nomor telepon harus berupa angka.',
             'phone_number.unique'   => 'Nomor telepon ini sudah terdaftar.',
 
             'notes.string'          => 'Catatan harus berupa teks.',

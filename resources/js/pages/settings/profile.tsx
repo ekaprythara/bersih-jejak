@@ -1,15 +1,16 @@
-import { Form, Head, usePage } from '@inertiajs/react';
-import { Link } from '@inertiajs/react';
-import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
-import DeleteUser from '@/components/delete-user';
-import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { edit } from '@/routes/profile';
-import type { Auth } from '@/types';
-import { send } from '@/routes/verification';
+import { Form, Head, usePage } from "@inertiajs/react";
+import { Link } from "@inertiajs/react";
+import ProfileController from "@/actions/App/Http/Controllers/Settings/ProfileController";
+import DeleteUser from "@/components/delete-user";
+import Heading from "@/components/heading";
+import InputError from "@/components/input-error";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { edit } from "@/routes/profile";
+import type { Auth } from "@/types";
+import { send } from "@/routes/verification";
+import { Field } from "@/components/ui/field";
 
 type PageProps = {
     auth: Auth;
@@ -33,8 +34,8 @@ export default function Profile({
             <div className="space-y-6">
                 <Heading
                     variant="small"
-                    title="Profile"
-                    description="Update your name and email address"
+                    title="Profil"
+                    description="Edit nama pengguna, nama, email, dan nomor teleponmu."
                 />
 
                 <Form
@@ -46,27 +47,46 @@ export default function Profile({
                 >
                     {({ processing, errors }) => (
                         <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
+                            <Field data-invalid={!!errors.username}>
+                                <Label htmlFor="name">Nama Pengguna</Label>
+
+                                <Input
+                                    id="username"
+                                    className="mt-1 block w-full"
+                                    defaultValue={auth.user.username}
+                                    name="username"
+                                    autoComplete="username"
+                                    placeholder="Nama Pengguna"
+                                    aria-invalid={!!errors.username}
+                                />
+
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.username}
+                                />
+                            </Field>
+
+                            <Field data-invalid={!!errors.name}>
+                                <Label htmlFor="name">Nama Lengkap</Label>
 
                                 <Input
                                     id="name"
                                     className="mt-1 block w-full"
                                     defaultValue={auth.user.name}
                                     name="name"
-                                    required
                                     autoComplete="name"
-                                    placeholder="Full name"
+                                    placeholder="Nama Lengkap"
+                                    aria-invalid={!!errors.username}
                                 />
 
                                 <InputError
                                     className="mt-2"
                                     message={errors.name}
                                 />
-                            </div>
+                            </Field>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                            <Field data-invalid={!!errors.email}>
+                                <Label htmlFor="email">Email</Label>
 
                                 <Input
                                     id="email"
@@ -74,22 +94,41 @@ export default function Profile({
                                     className="mt-1 block w-full"
                                     defaultValue={auth.user.email}
                                     name="email"
-                                    required
-                                    autoComplete="username"
-                                    placeholder="Email address"
+                                    autoComplete="email"
+                                    placeholder="Email"
+                                    aria-invalid={!!errors.email}
                                 />
 
                                 <InputError
                                     className="mt-2"
                                     message={errors.email}
                                 />
-                            </div>
+                            </Field>
 
-                            {mustVerifyEmail &&
+                            <Field data-invalid={!!errors.phone_number}>
+                                <Label htmlFor="name">No. Telepon</Label>
+
+                                <Input
+                                    id="phone_number"
+                                    className="mt-1 block w-full"
+                                    defaultValue={auth.user.phone_number}
+                                    name="phone_number"
+                                    autoComplete="phone_number"
+                                    placeholder="6285178555328"
+                                    aria-invalid={!!errors.phone_number}
+                                />
+
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.phone_number}
+                                />
+                            </Field>
+
+                            {/* {mustVerifyEmail &&
                                 auth.user.email_verified_at === null && (
                                     <div>
                                         <p className="-mt-4 text-sm text-muted-foreground">
-                                            Your email address is unverified.{' '}
+                                            Your email address is unverified.{" "}
                                             <Link
                                                 href={send()}
                                                 as="button"
@@ -101,21 +140,21 @@ export default function Profile({
                                         </p>
 
                                         {status ===
-                                            'verification-link-sent' && (
+                                            "verification-link-sent" && (
                                             <div className="mt-2 text-sm font-medium text-green-600">
                                                 A new verification link has been
                                                 sent to your email address.
                                             </div>
                                         )}
                                     </div>
-                                )}
+                                )} */}
 
                             <div className="flex items-center gap-4">
                                 <Button
                                     disabled={processing}
                                     data-test="update-profile-button"
                                 >
-                                    Save
+                                    Simpan
                                 </Button>
                             </div>
                         </>
@@ -123,7 +162,7 @@ export default function Profile({
                 </Form>
             </div>
 
-            <DeleteUser />
+            {/* <DeleteUser /> */}
         </>
     );
 }
@@ -131,7 +170,7 @@ export default function Profile({
 Profile.layout = {
     breadcrumbs: [
         {
-            title: 'Profile settings',
+            title: "Pengaturan Profil",
             href: edit(),
         },
     ],

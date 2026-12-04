@@ -9,10 +9,9 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-
 import { Button } from "@/components/ui/button";
 import { TransactionType } from "@/types/data-types";
-import { Eye, Image as ImageIcon } from "lucide-react";
+import { ExternalLink, Eye, Image as ImageIcon } from "lucide-react";
 import { formatRupiah } from "@/lib/utils";
 
 const ShowTransactionDialog = ({
@@ -45,13 +44,12 @@ const ShowTransactionDialog = ({
         const shoeCount = transaction.shoe_count || 0;
         const discountText = transaction.discount
             ? formatRupiah(transaction.discount)
-            : "Rp 0";
+            : "Rp0";
         const totalAmountText = formatRupiah(transaction.total_amount || 0);
         const paymentStatus = transaction.payment_status?.name || "-";
         const paymentMethod = transaction.payment_method?.name || "-";
         const transactionStatus = transaction.transaction_status?.name || "-";
 
-        // 4. Susun pesan nota dengan monospace backtick
         // 4. Susun pesan nota dengan monospace backtick (di-escape dengan \`)
         const receiptBlock = [
             `NOTA TRANSAKSI`,
@@ -73,7 +71,6 @@ const ShowTransactionDialog = ({
             `Pembayaran  : ${paymentStatus} (${paymentMethod})`,
             `------------------------------`,
         ]
-
             .map((line) => `\`${line}\``)
             .join("\n");
 
@@ -99,12 +96,12 @@ const ShowTransactionDialog = ({
                     <Eye className="h-4 w-4" />
                 </Button>
             </DialogTrigger>
-            <DialogContent className="max-h-[90dvh] overflow-y-auto overscroll-contain scrollbar-none sm:max-w-2xl">
+
+            <DialogContent className="max-h-[90dvh] overflow-y-auto overscroll-contain scrollbar-none sm:max-w-2xl dark:bg-[#11161d] dark:border-[#283444] dark:text-neutral-100">
                 <DialogHeader>
                     <DialogTitle>Rincian Transaksi</DialogTitle>
                     <DialogDescription>
-                        Make changes to your profile here. Click save when
-                        you&apos;re done.
+                        Detail lengkap transaksi dan dokumentasi foto sepatu.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -112,7 +109,7 @@ const ShowTransactionDialog = ({
                 <div className="space-y-4 py-2 text-sm">
                     {/* Grid Informasi Utama */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="p-3 bg-muted/30 border rounded-xl flex flex-col justify-center">
+                        <div className="p-3 bg-muted/30 dark:bg-[#18202a] border dark:border-[#283444] rounded-xl flex flex-col justify-center">
                             <span className="text-xs font-medium text-muted-foreground">
                                 No. Invoice
                             </span>
@@ -120,7 +117,7 @@ const ShowTransactionDialog = ({
                                 {transaction.invoice_number || "-"}
                             </span>
                         </div>
-                        <div className="p-3 bg-muted/30 border rounded-xl flex flex-col justify-center">
+                        <div className="p-3 bg-muted/30 dark:bg-[#18202a] border dark:border-[#283444] rounded-xl flex flex-col justify-center">
                             <span className="text-xs font-medium text-muted-foreground">
                                 Tanggal Transaksi
                             </span>
@@ -132,7 +129,7 @@ const ShowTransactionDialog = ({
 
                     {/* Pelanggan & Telepon */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="p-3 bg-muted/30 border rounded-xl flex flex-col justify-center">
+                        <div className="p-3 bg-muted/30 dark:bg-[#18202a] border dark:border-[#283444] rounded-xl flex flex-col justify-center">
                             <span className="text-xs font-medium text-muted-foreground">
                                 Nama Pelanggan
                             </span>
@@ -140,7 +137,7 @@ const ShowTransactionDialog = ({
                                 {transaction.customer?.name || "-"}
                             </span>
                         </div>
-                        <div className="p-3 bg-muted/30 border rounded-xl flex flex-col justify-center">
+                        <div className="p-3 bg-muted/30 dark:bg-[#18202a] border dark:border-[#283444] rounded-xl flex flex-col justify-center">
                             <span className="text-xs font-medium text-muted-foreground">
                                 No. Telepon Pelanggan
                             </span>
@@ -152,7 +149,7 @@ const ShowTransactionDialog = ({
 
                     {/* Layanan & Jumlah Sepatu */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="p-3 bg-muted/30 border rounded-xl flex flex-col justify-center">
+                        <div className="p-3 bg-muted/30 dark:bg-[#18202a] border dark:border-[#283444] rounded-xl flex flex-col justify-center">
                             <span className="text-xs font-medium text-muted-foreground">
                                 Layanan
                             </span>
@@ -160,7 +157,7 @@ const ShowTransactionDialog = ({
                                 {transaction.service?.name || "-"}
                             </span>
                         </div>
-                        <div className="p-3 bg-muted/30 border rounded-xl flex flex-col justify-center">
+                        <div className="p-3 bg-muted/30 dark:bg-[#18202a] border dark:border-[#283444] rounded-xl flex flex-col justify-center">
                             <span className="text-xs font-medium text-muted-foreground">
                                 Jumlah Sepatu
                             </span>
@@ -172,17 +169,17 @@ const ShowTransactionDialog = ({
 
                     {/* Diskon & Total Biaya */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="p-3 bg-muted/30 border rounded-xl flex flex-col justify-center">
+                        <div className="p-3 bg-muted/30 dark:bg-[#18202a] border dark:border-[#283444] rounded-xl flex flex-col justify-center">
                             <span className="text-xs font-medium text-muted-foreground">
                                 Diskon
                             </span>
                             <span className="font-medium text-foreground">
                                 {transaction.discount
                                     ? formatRupiah(transaction.discount)
-                                    : "Rp 0"}
+                                    : "Rp0"}
                             </span>
                         </div>
-                        <div className="p-3 bg-muted/30 border rounded-xl flex flex-col justify-center">
+                        <div className="p-3 bg-muted/30 dark:bg-[#18202a] border dark:border-[#283444] rounded-xl flex flex-col justify-center">
                             <span className="text-xs font-medium text-muted-foreground">
                                 Total Biaya
                             </span>
@@ -194,7 +191,7 @@ const ShowTransactionDialog = ({
 
                     {/* Tanggal Pengambilan & Metode Pembayaran */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="p-3 bg-muted/30 border rounded-xl flex flex-col justify-center">
+                        <div className="p-3 bg-muted/30 dark:bg-[#18202a] border dark:border-[#283444] rounded-xl flex flex-col justify-center">
                             <span className="text-xs font-medium text-muted-foreground">
                                 Tanggal Pengambilan
                             </span>
@@ -202,7 +199,7 @@ const ShowTransactionDialog = ({
                                 {transaction.pickup_date || "-"}
                             </span>
                         </div>
-                        <div className="p-3 bg-muted/30 border rounded-xl flex flex-col justify-center">
+                        <div className="p-3 bg-muted/30 dark:bg-[#18202a] border dark:border-[#283444] rounded-xl flex flex-col justify-center">
                             <span className="text-xs font-medium text-muted-foreground">
                                 Metode Pembayaran
                             </span>
@@ -214,7 +211,7 @@ const ShowTransactionDialog = ({
 
                     {/* Status Bayar & Status Transaksi */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="p-3 bg-muted/30 border rounded-xl flex flex-col justify-center">
+                        <div className="p-3 bg-muted/30 dark:bg-[#18202a] border dark:border-[#283444] rounded-xl flex flex-col justify-center">
                             <span className="text-xs font-medium text-muted-foreground">
                                 Status Bayar
                             </span>
@@ -222,7 +219,7 @@ const ShowTransactionDialog = ({
                                 {transaction.payment_status?.name || "-"}
                             </span>
                         </div>
-                        <div className="p-3 bg-muted/30 border rounded-xl flex flex-col justify-center">
+                        <div className="p-3 bg-muted/30 dark:bg-[#18202a] border dark:border-[#283444] rounded-xl flex flex-col justify-center">
                             <span className="text-xs font-medium text-muted-foreground">
                                 Status Transaksi
                             </span>
@@ -233,7 +230,7 @@ const ShowTransactionDialog = ({
                     </div>
 
                     {/* Cabang */}
-                    <div className="p-3 bg-muted/30 border rounded-xl flex flex-col justify-center">
+                    <div className="p-3 bg-muted/30 dark:bg-[#18202a] border dark:border-[#283444] rounded-xl flex flex-col justify-center">
                         <span className="text-xs font-medium text-muted-foreground">
                             Cabang
                         </span>
@@ -251,12 +248,25 @@ const ShowTransactionDialog = ({
                         </span>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             {/* Foto Before */}
-                            <div className="p-3 bg-muted/30 border rounded-xl flex flex-col gap-2">
-                                <span className="text-xs font-medium text-muted-foreground">
-                                    Foto Sebelum (Before)
-                                </span>
+                            <div className="p-3 bg-muted/30 dark:bg-[#18202a] border dark:border-[#283444] rounded-xl flex flex-col gap-2">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs font-medium text-muted-foreground">
+                                        Foto Sebelum (Before)
+                                    </span>
+                                    {transaction.image_before && (
+                                        <a
+                                            href={`/storage/${transaction.image_before}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                                        >
+                                            <span>Lihat Full</span>
+                                            <ExternalLink className="h-3 w-3" />
+                                        </a>
+                                    )}
+                                </div>
                                 {transaction.image_before ? (
-                                    <div className="relative w-full h-36 overflow-hidden rounded-lg border bg-background">
+                                    <div className="relative w-full h-36 overflow-hidden rounded-lg border dark:border-[#283444] bg-background dark:bg-[#11161d]">
                                         <img
                                             src={`/storage/${transaction.image_before}`}
                                             alt="Foto Before"
@@ -264,7 +274,7 @@ const ShowTransactionDialog = ({
                                         />
                                     </div>
                                 ) : (
-                                    <div className="w-full h-36 rounded-lg border border-dashed flex flex-col items-center justify-center text-muted-foreground bg-muted/20 gap-1">
+                                    <div className="w-full h-36 rounded-lg border border-dashed dark:border-[#283444] flex flex-col items-center justify-center text-muted-foreground bg-muted/20 gap-1">
                                         <ImageIcon className="h-5 w-5 opacity-40" />
                                         <span className="text-xs">
                                             Tidak ada foto
@@ -274,12 +284,25 @@ const ShowTransactionDialog = ({
                             </div>
 
                             {/* Foto After */}
-                            <div className="p-3 bg-muted/30 border rounded-xl flex flex-col gap-2">
-                                <span className="text-xs font-medium text-muted-foreground">
-                                    Foto Sesudah (After)
-                                </span>
+                            <div className="p-3 bg-muted/30 dark:bg-[#18202a] border dark:border-[#283444] rounded-xl flex flex-col gap-2">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs font-medium text-muted-foreground">
+                                        Foto Sesudah (After)
+                                    </span>
+                                    {transaction.image_after && (
+                                        <a
+                                            href={`/storage/${transaction.image_after}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                                        >
+                                            <span>Lihat Full</span>
+                                            <ExternalLink className="h-3 w-3" />
+                                        </a>
+                                    )}
+                                </div>
                                 {transaction.image_after ? (
-                                    <div className="relative w-full h-36 overflow-hidden rounded-lg border bg-background">
+                                    <div className="relative w-full h-36 overflow-hidden rounded-lg border dark:border-[#283444] bg-background dark:bg-[#11161d]">
                                         <img
                                             src={`/storage/${transaction.image_after}`}
                                             alt="Foto After"
@@ -287,7 +310,7 @@ const ShowTransactionDialog = ({
                                         />
                                     </div>
                                 ) : (
-                                    <div className="w-full h-36 rounded-lg border border-dashed flex flex-col items-center justify-center text-muted-foreground bg-muted/20 gap-1">
+                                    <div className="w-full h-36 rounded-lg border border-dashed dark:border-[#283444] flex flex-col items-center justify-center text-muted-foreground bg-muted/20 gap-1">
                                         <ImageIcon className="h-5 w-5 opacity-40" />
                                         <span className="text-xs">
                                             Tidak ada foto

@@ -27,7 +27,7 @@ class StoreAdminRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:255', 'unique:users,username'],
             'address' => ['required', 'string', 'max:500'],
-            'phone_number' => ['required', 'string', 'max:20'],
+            'phone_number' => ['required', 'numeric', 'unique:users,phone_number'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'branch_id'           => [
                 'required',
@@ -58,8 +58,8 @@ class StoreAdminRequest extends FormRequest
             'address.max' => 'Alamat maksimal 500 karakter.',
 
             'phone_number.required' => 'No. Telepon wajib diisi.',
-            'phone_number.string' => 'No. Telepon harus berupa teks.',
-            'phone_number.max' => 'No. Telepon maksimal 20 karakter.',
+            'phone_number.numeric' => 'No. Telepon harus berupa angka.',
+            'phone_number.unique' => 'No. Telepon ini sudah terdaftar.',
 
             'email.required' => 'Email wajib diisi.',
             'email.string' => 'Email harus berupa teks.',

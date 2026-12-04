@@ -95,6 +95,30 @@ export const UpdateTransactionDialog = ({
         });
     }, [transaction]);
 
+    const formatRupiah = (amount: number) => {
+        return new Intl.NumberFormat("id-ID", {
+            style: "currency",
+            currency: "IDR",
+            minimumFractionDigits: 0,
+        }).format(amount);
+    };
+
+    const getFinalTotalAmount = () => {
+        const selectedService = services?.find(
+            (service) => Number(service.id) === Number(form.data.service_id),
+        );
+
+        if (!selectedService) {
+            return Number(transaction.total_amount) || 0;
+        }
+
+        const qty = Number(form.data.shoe_count) || 0;
+        const discount = Number(form.data.discount) || 0;
+        const subtotal = Number(selectedService.price) * qty;
+
+        return Math.max(0, subtotal - discount);
+    };
+
     const form = useForm({
         pickup_date: transaction.pickup_date || "",
         payment_method_id: transaction.payment_method_id
@@ -199,7 +223,7 @@ export const UpdateTransactionDialog = ({
                             </div>
                             <div className="sm:text-right space-y-0.5 border-t sm:border-t-0 pt-2 sm:pt-0">
                                 <p className="text-xs font-medium text-muted-foreground">
-                                    Total Tagihan
+                                    TotalTagihan
                                 </p>
                                 <p
                                     className={`text-lg font-bold font-mono ${
@@ -208,11 +232,16 @@ export const UpdateTransactionDialog = ({
                                             : "text-rose-600"
                                     }`}
                                 >
-                                    {new Intl.NumberFormat("id-ID", {
-                                        style: "currency",
-                                        currency: "IDR",
-                                        maximumFractionDigits: 0,
-                                    }).format(transaction.total_amount)}
+                                    {formatRupiah(getFinalTotalAmount())}
+                                </p>
+                                <p
+                                    className={
+                                        isPaidOff
+                                            ? "text-green-500"
+                                            : "text-red-500"
+                                    }
+                                >
+                                    {isPaidOff ? "LUNAS" : "BELUM LUNAS"}
                                 </p>
                             </div>
                         </div>
@@ -225,7 +254,7 @@ export const UpdateTransactionDialog = ({
                                 onValueChange={(value) =>
                                     form.setData("branch_id", value)
                                 }
-                                disabled={true || isPaidOff}
+                                disabled={isPaidOff}
                             >
                                 <SelectTrigger
                                     id="branch_id"
@@ -328,30 +357,54 @@ export const UpdateTransactionDialog = ({
                         </div>
 
                         {/* 4. Diskon */}
-                        <Field data-invalid={!!form.errors.discount}>
-                            <Label
-                                htmlFor="discount"
-                                className="text-xs font-medium text-muted-foreground"
-                            >
-                                Diskon (Rp.)
-                            </Label>
-                            <Input
-                                id="discount"
-                                type="number"
-                                step={500}
-                                className="bg-background"
-                                value={form.data.discount}
-                                onChange={(e) =>
-                                    form.setData(
-                                        "discount",
-                                        Number(e.target.value),
-                                    )
-                                }
-                                disabled={isPaidOff}
-                                aria-invalid={!!form.errors.discount}
-                            />
-                            <InputError message={form.errors.discount} />
-                        </Field>
+                        <div className="rounded-xl border bg-muted/30 p-4 space-y-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <Field data-invalid={!!form.errors.discount}>
+                                    <Label
+                                        htmlFor="discount"
+                                        className="text-xs font-medium text-muted-foreground"
+                                    >
+                                        Diskon (Rp.)
+                                    </Label>
+                                    <Input
+                                        id="discount"
+                                        type="number"
+                                        step={500}
+                                        className="bg-background"
+                                        value={form.data.discount}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                "discount",
+                                                Number(e.target.value),
+                                            )
+                                        }
+                                        disabled={isPaidOff}
+                                        aria-invalid={!!form.errors.discount}
+                                    />
+                                    <InputError
+                                        message={form.errors.discount}
+                                    />
+                                </Field>
+
+                                <Field>
+                                    <Label
+                                        htmlFor="final_total_amount"
+                                        className="text-xs font-medium text-muted-foreground"
+                                    >
+                                        Harga Total Akhir
+                                    </Label>
+                                    <Input
+                                        id="final_total_amount"
+                                        type="text"
+                                        disabled
+                                        className="bg-background font-semibold text-primary cursor-default"
+                                        value={formatRupiah(
+                                            getFinalTotalAmount(),
+                                        )}
+                                    />
+                                </Field>
+                            </div>
+                        </div>
 
                         {/* 5. Status Pengerjaan & Tanggal Pengambilan */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -421,7 +474,7 @@ export const UpdateTransactionDialog = ({
                                         >
                                             <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
                                             {pickupDate ? (
-                                                format(pickupDate, "dd-MM-yyyy")
+                                                format(pickupDate, "yyyy-MM-dd")
                                             ) : (
                                                 <span>Pilih Tanggal</span>
                                             )}
@@ -635,7 +688,7 @@ export const UpdateTransactionDialog = ({
                         <DialogFooter>
                             <DialogClose asChild>
                                 <Button variant="outline" type="button">
-                                    Cancel
+                                    Batal
                                 </Button>
                             </DialogClose>
                             <Button type="submit" disabled={form.processing}>

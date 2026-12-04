@@ -58,7 +58,7 @@ class StoreExpenseRequest extends FormRequest
             'expense_category_id.exists'   => 'Kategori pengeluaran tidak ditemukan.',
             'amount.required'              => 'Jumlah nominal wajib diisi.',
             'amount.numeric'               => 'Jumlah nominal harus berupa angka.',
-            'branch_id.required'           => 'Cabang wajib diisi.',
+            'branch_id.required'           => 'Cabang wajib dipilih.',
             'branch_id.exists'             => 'Cabang tidak ditemukan atau sudah tidak aktif.',
             'image.image'                  => 'Berkas yang diunggah harus berupa gambar.',
             'image.mimes'                  => 'Format gambar harus berjenis: jpeg, png, jpg, atau webp.',

@@ -25,7 +25,7 @@ class StoreBranchRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'address' => ['required', 'string', 'max:500'],
-            'phone_number' => ['required', 'string', 'max:20', 'unique:branches,phone_number'],
+            'phone_number' => ['required', 'numeric', 'unique:branches,phone_number'],
         ];
     }
 
@@ -46,8 +46,7 @@ class StoreBranchRequest extends FormRequest
             'address.max' => 'Alamat maksimal 500 karakter.',
 
             'phone_number.required' => 'No. Telepon wajib diisi.',
-            'phone_number.string' => 'No. Telepon harus berupa teks.',
-            'phone_number.max' => 'No. Telepon maksimal 20 karakter.',
+            'phone_number.numeric' => 'No. Telepon harus berupa angka.',
             'phone_number.unique' => 'No. Telepon ini sudah terdaftar.',
         ];
     }

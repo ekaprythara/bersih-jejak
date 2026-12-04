@@ -17,10 +17,11 @@ trait ProfileValidationRules
     {
         return [
             'name' => $this->nameRules(),
+            'username' => $this->usernameRules($userId),
+            'phone_number' => $this->phoneNumberRules($userId),
             'email' => $this->emailRules($userId),
         ];
     }
-
     /**
      * Get the validation rules used to validate user names.
      *
@@ -43,6 +44,30 @@ trait ProfileValidationRules
             'string',
             'email',
             'max:255',
+            $userId === null
+                ? Rule::unique(User::class)
+                : Rule::unique(User::class)->ignore($userId),
+        ];
+    }
+    protected function usernameRules(?int $userId = null): array
+    {
+        return [
+            'required',
+            'string',
+            'alpha_dash',
+            'min:3',
+            'max:50',
+            $userId === null
+                ? Rule::unique(User::class)
+                : Rule::unique(User::class)->ignore($userId),
+        ];
+    }
+
+    protected function phoneNumberRules(?int $userId = null): array
+    {
+        return [
+            'required',
+            'numeric',
             $userId === null
                 ? Rule::unique(User::class)
                 : Rule::unique(User::class)->ignore($userId),

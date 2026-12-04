@@ -68,14 +68,14 @@ export const CreateAdminDialog = ({ branches }: { branches: BranchType[] }) => {
                     <DialogHeader>
                         <DialogTitle>Tambah Admin</DialogTitle>
                         <DialogDescription>
-                            Menambahkan admin baru ke dalam sistem, dan tentukan
-                            cabang operasionalnya.
+                            Tambahkan admin baru dan pilih Cabang
+                            Operasionalnya.
                         </DialogDescription>
                     </DialogHeader>
 
                     <FieldGroup>
                         <div className="grid grid-cols-2 gap-4">
-                            <Field>
+                            <Field data-invalid={!!form.errors.name}>
                                 <Label htmlFor="name">Nama</Label>
                                 <Input
                                     id="name"
@@ -85,10 +85,11 @@ export const CreateAdminDialog = ({ branches }: { branches: BranchType[] }) => {
                                     onChange={(e) =>
                                         form.setData("name", e.target.value)
                                     }
+                                    aria-invalid={!!form.errors.name}
                                 />
                                 <InputError message={form.errors.name} />
                             </Field>
-                            <Field>
+                            <Field data-invalid={!!form.errors.username}>
                                 <Label htmlFor="username">Nama Pengguna</Label>
                                 <Input
                                     id="username"
@@ -98,11 +99,12 @@ export const CreateAdminDialog = ({ branches }: { branches: BranchType[] }) => {
                                     onChange={(e) =>
                                         form.setData("username", e.target.value)
                                     }
+                                    aria-invalid={!!form.errors.username}
                                 />
                                 <InputError message={form.errors.username} />
                             </Field>
                         </div>
-                        <Field>
+                        <Field data-invalid={!!form.errors.address}>
                             <Label htmlFor="address">Alamat</Label>
                             <Input
                                 id="address"
@@ -112,44 +114,48 @@ export const CreateAdminDialog = ({ branches }: { branches: BranchType[] }) => {
                                 onChange={(e) =>
                                     form.setData("address", e.target.value)
                                 }
+                                aria-invalid={!!form.errors.address}
                             />
                             <InputError message={form.errors.address} />
                         </Field>
-                        <Field>
+                        <Field data-invalid={!!form.errors.phone_number}>
                             <Label htmlFor="phone_number">No. Telepon</Label>
                             <Input
                                 id="phone_number"
                                 name="phone_number"
                                 type="tel"
-                                placeholder="085588885555"
+                                placeholder="6285588885555"
                                 value={form.data.phone_number}
                                 onChange={(e) =>
                                     form.setData("phone_number", e.target.value)
                                 }
+                                aria-invalid={!!form.errors.phone_number}
                             />
                             <InputError message={form.errors.phone_number} />
                         </Field>
-                        <Field>
+                        <Field data-invalid={!!form.errors.email}>
                             <Label htmlFor="email">Email</Label>
                             <Input
                                 id="email"
                                 name="email"
                                 type="email"
-                                placeholder="Contoh: budi@mail.com"
+                                placeholder="budisantoso@mail.com"
                                 value={form.data.email}
                                 onChange={(e) =>
                                     form.setData("email", e.target.value)
                                 }
+                                aria-invalid={!!form.errors.email}
                             />
                             <InputError message={form.errors.email} />
                         </Field>
-                        <Field>
+                        <Field data-invalid={!!form.errors.branch_id}>
                             <Label htmlFor="branch_id">Cabang Penempatan</Label>
                             <Select
                                 value={form.data.branch_id}
                                 onValueChange={(value) =>
                                     form.setData("branch_id", value)
                                 }
+                                aria-invalid={!!form.errors.branch_id}
                             >
                                 <SelectTrigger
                                     id="branch_id"
@@ -177,7 +183,7 @@ export const CreateAdminDialog = ({ branches }: { branches: BranchType[] }) => {
                     <DialogFooter>
                         <DialogClose asChild>
                             <Button variant="outline" type="button">
-                                Cancel
+                                Batal
                             </Button>
                         </DialogClose>
                         <Button type="submit" disabled={form.processing}>

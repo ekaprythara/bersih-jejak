@@ -52,7 +52,6 @@ const handleBranchStatusChange = (id: number, newStatus: boolean) => {
 };
 
 export default function Branch({
-    branches,
     branchOptionsCreate,
     branchOptionsUpdate,
     users,
@@ -112,7 +111,6 @@ export default function Branch({
             header: "Nama",
             accessorFn: (row) => {
                 const branch = row;
-
                 return `Cabang ${branch.name}`;
             },
         },
@@ -152,7 +150,7 @@ export default function Branch({
         <>
             <Head title="Admin & Cabang" />
 
-            <div className="p-4">
+            <div className="p-4 dark:bg-[#11161d] dark:text-neutral-100">
                 <Heading
                     title="Admin & Cabang"
                     description="Halaman untuk mengelola data cabang dari pengguna."
@@ -160,12 +158,11 @@ export default function Branch({
 
                 <div className="flex flex-col gap-4 mt-8">
                     {/* Tabel Data Admin */}
-                    <div className="rounded-lg border border-neutral-200 p-4 flex flex-col gap-4 bg-white shadow-xs">
+                    <div className="rounded-lg border border-neutral-200 dark:border-[#283444] p-4 flex flex-col gap-4 bg-white dark:bg-[#18202a] shadow-xs">
                         <div className="flex justify-between items-center">
-                            <h2 className="font-bold text-neutral-800">
+                            <h2 className="font-bold text-neutral-800 dark:text-white">
                                 Data Admin
                             </h2>
-
                             <CreateAdminDialog branches={branchOptionsCreate} />
                         </div>
                         <InputGroup className="max-w-xs">
@@ -201,12 +198,11 @@ export default function Branch({
                     </div>
 
                     {/* Tabel Data Cabang */}
-                    <div className="rounded-lg border border-neutral-200 p-4 flex flex-col gap-4 bg-white shadow-xs">
+                    <div className="rounded-lg border border-neutral-200 dark:border-[#283444] p-4 flex flex-col gap-4 bg-white dark:bg-[#18202a] shadow-xs">
                         <div className="flex justify-between items-center">
-                            <h2 className="font-bold text-neutral-800">
+                            <h2 className="font-bold text-neutral-800 dark:text-white">
                                 Data Cabang
                             </h2>
-
                             <CreateBranchDialog />
                         </div>
                         <InputGroup className="max-w-xs">

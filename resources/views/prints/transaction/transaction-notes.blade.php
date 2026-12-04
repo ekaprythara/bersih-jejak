@@ -188,7 +188,7 @@
     </div>
 
     <!-- Waktu Cetak Nota -->
-    <div class="print-time">Dicetak: {{ \Carbon\Carbon::now()->translatedFormat('d-m-Y H:i') }}</div>
+    <div class="print-time">Dicetak: {{ \Carbon\Carbon::now()->translatedFormat('Y-m-d H:i') }}</div>
 
     <!-- Footer Catatan / Terima Kasih -->
     <div class="footer">

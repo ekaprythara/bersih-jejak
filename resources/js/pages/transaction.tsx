@@ -64,6 +64,13 @@ export default function Transaction({
     services: ServiceType[];
     branchOptions: BranchType[];
     serviceOptions: ServiceType[];
+    card: {
+        total_transactions: string | number;
+        success_transactions: string | number;
+        pending_transactions: string | number;
+        total_cash_today: string | number;
+        total_transfer_today: string | number;
+    };
     filters: {
         min_date?: string | null;
         max_date?: string | null;
@@ -95,7 +102,9 @@ export default function Transaction({
 
     const columns: ColumnDef<typeof features, TransactionType>[] = [
         {
-            accessorKey: "invoice_number",
+            id: "invoice_and_branch",
+            accessorFn: (row) =>
+                `${row.invoice_number ?? ""} ${row.branch?.name ?? ""} ${row.user?.name ?? ""}`,
             header: "Invoice & Cabang",
             cell: ({ row }) => (
                 <div className="flex flex-col items-start gap-1 text-xs sm:text-sm whitespace-nowrap">
@@ -117,26 +126,41 @@ export default function Transaction({
             ),
         },
         {
-            accessorKey: "transaction_date",
+            id: "dates",
+            accessorFn: (row) => {
+                const pickupDateStr = row.pickup_date;
+                const statusName =
+                    row.transaction_status?.name?.toLowerCase() || "";
+                const isCompleted = statusName.includes("selesai");
+
+                let isLate = false;
+                if (pickupDateStr && !isCompleted) {
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    const pickupDate = new Date(pickupDateStr);
+                    pickupDate.setHours(0, 0, 0, 0);
+                    isLate = today > pickupDate;
+                }
+
+                return `${row.transaction_date ?? ""} ${pickupDateStr ?? ""} ${isLate ? "telat" : ""}`;
+            },
             header: "Tanggal",
             cell: ({ row }) => {
                 const pickupDateStr = row.original.pickup_date;
                 const statusName =
                     row.original.transaction_status?.name?.toLowerCase() || "";
 
-                // Cek apakah status transaksi belum selesai
                 const isCompleted = statusName.includes("selesai");
 
-                // Cek keterlambatan (jika ada pickup_date dan belum selesai)
                 let isLate = false;
                 if (pickupDateStr && !isCompleted) {
                     const today = new Date();
-                    today.setHours(0, 0, 0, 0); // Reset jam ke 00:00 untuk perbandingan akurat
+                    today.setHours(0, 0, 0, 0);
 
                     const pickupDate = new Date(pickupDateStr);
                     pickupDate.setHours(0, 0, 0, 0);
 
-                    isLate = today > pickupDate; // True jika hari ini melebihi tanggal pengambilan
+                    isLate = today > pickupDate;
                 }
 
                 return (
@@ -149,10 +173,9 @@ export default function Transaction({
                             <CalendarCheck2 className="size-3 shrink-0" />
                             <span>{pickupDateStr ?? "-"}</span>
 
-                            {/* Badge Late */}
                             {isLate && (
                                 <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 ml-1">
-                                    Late
+                                    Telat
                                 </span>
                             )}
                         </div>
@@ -161,7 +184,9 @@ export default function Transaction({
             },
         },
         {
-            accessorKey: "customer.name",
+            id: "customer_and_service",
+            accessorFn: (row) =>
+                `${row.customer?.name ?? ""} ${row.service?.name ?? ""} ${row.shoe_count ?? 1}`,
             header: "Pelanggan & Layanan",
             cell: ({ row }) => {
                 const customerName = row.original.customer?.name ?? "-";
@@ -169,12 +194,12 @@ export default function Transaction({
                 const shoeCount = row.original.shoe_count ?? 1;
 
                 return (
-                    <div className="min-w-[160px] max-w-[240px] sm:max-w-xs flex flex-col items-start gap-1 text-xs sm:text-sm whitespace-normal break-words leading-relaxed">
+                    <div className="min-w-40 max-w-60 sm:max-w-xs flex flex-col items-start gap-1 text-xs sm:text-sm whitespace-normal wrap-break-word leading-relaxed">
                         <span className="font-medium">{customerName}</span>
                         <span className="inline-flex items-center gap-1 text-xs opacity-70">
                             <Wrench className="size-3 shrink-0" />
                             <span>
-                                {serviceName} ({shoeCount} pasang)
+                                {serviceName} ({shoeCount} psg)
                             </span>
                         </span>
                     </div>
@@ -182,7 +207,18 @@ export default function Transaction({
             },
         },
         {
-            accessorKey: "total_amount",
+            id: "total_amount",
+            accessorFn: (row) => {
+                const total = Number(row.total_amount ?? 0);
+                const paymentObj = row.payment_status;
+                const paymentLabel =
+                    typeof paymentObj === "object" && paymentObj !== null
+                        ? (paymentObj.name ?? "")
+                        : String(paymentObj ?? "");
+                const paymentMethodName = row.payment_method?.name ?? "";
+
+                return `${total} ${formatRupiah(total)} ${paymentLabel} ${paymentMethodName}`;
+            },
             header: "Total Bayar",
             cell: ({ row }) => {
                 const servicePrice = Number(row.original.service?.price ?? 0);
@@ -190,18 +226,15 @@ export default function Transaction({
                 const subtotal = servicePrice * shoeCount;
                 const discount = Number(row.original.discount ?? 0);
                 const total = Number(row.original.total_amount ?? 0);
+                const paymentMethodName = row.original.payment_method?.name;
 
-                // Cek berbagai kemungkinan struktur data status pembayaran dari backend
                 const paymentObj = row.original.payment_status;
 
-                // Jika payment_status berupa relasi object, ambil name atau slug-nya
-                // Atau jika berupa ID langsung (misal ID 2 = Lunas/Paid), sesuaikan angkanya
                 const statusName =
                     typeof paymentObj === "object" && paymentObj !== null
                         ? (paymentObj.name ?? "").toLowerCase()
                         : String(paymentObj ?? "").toLowerCase();
 
-                // Deteksi apakah lunas/paid (pastikan tidak tertukar dengan unpaid)
                 const isPaid =
                     statusName === "paid" ||
                     statusName === "lunas" ||
@@ -226,6 +259,11 @@ export default function Transaction({
                                     <Clock className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
                                 )}
                             </span>
+                            {paymentMethodName && (
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-muted text-muted-foreground uppercase">
+                                    {paymentMethodName}
+                                </span>
+                            )}
                         </div>
                         {discount > 0 && (
                             <span className="inline-flex items-center gap-1 text-xs opacity-70">
@@ -239,7 +277,8 @@ export default function Transaction({
             },
         },
         {
-            accessorKey: "transaction_status.name",
+            id: "transaction_status",
+            accessorFn: (row) => row.transaction_status?.name ?? "",
             header: "Status",
             cell: ({ row }) => {
                 const statusName =
@@ -291,6 +330,7 @@ export default function Transaction({
                         <ShowTransactionDialog transaction={row.original} />
 
                         <UpdateTransactionDialog
+                            key={row.original.id}
                             transaction={row.original}
                             branches={branchOptions}
                             services={services}
@@ -338,110 +378,110 @@ export default function Transaction({
                         {/* Ini adalah Section Card */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 w-full">
                             {/* 1. Total Transaksi */}
-                            <div className="relative overflow-hidden bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
+                            <div className="relative overflow-hidden bg-white dark:bg-[#18202a] border border-neutral-200/80 dark:border-[#283444] rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
                                 <div className="flex items-start justify-between gap-2">
                                     <div className="flex flex-col space-y-1 overflow-hidden">
-                                        <span className="font-semibold text-neutral-400 uppercase text-xs tracking-wider truncate">
+                                        <span className="font-semibold text-neutral-400 dark:text-neutral-400 uppercase text-xs tracking-wider truncate">
                                             Total Transaksi
                                         </span>
-                                        <span className="text-sm text-neutral-700 font-semibold truncate">
+                                        <span className="text-sm text-neutral-700 dark:text-neutral-300 font-semibold truncate">
                                             Keseluruhan
                                         </span>
                                     </div>
-                                    <div className="p-2.5 bg-sky-50 text-sky-600 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
+                                    <div className="p-2.5 bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
                                         <FileText className="w-5 h-5" />
                                     </div>
                                 </div>
                                 <div className="mt-4 pt-3">
-                                    <span className="text-xl font-bold text-neutral-900 tracking-tight block truncate">
+                                    <span className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight block truncate">
                                         {card.total_transactions}
                                     </span>
                                 </div>
                             </div>
 
                             {/* 2. Sukses */}
-                            <div className="relative overflow-hidden bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
+                            <div className="relative overflow-hidden bg-white dark:bg-[#18202a] border border-neutral-200/80 dark:border-[#283444] rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
                                 <div className="flex items-start justify-between gap-2">
                                     <div className="flex flex-col space-y-1 overflow-hidden">
-                                        <span className="font-semibold text-neutral-400 uppercase text-xs tracking-wider truncate">
+                                        <span className="font-semibold text-neutral-400 dark:text-neutral-400 uppercase text-xs tracking-wider truncate">
                                             Sukses
                                         </span>
-                                        <span className="text-sm text-neutral-700 font-semibold truncate">
+                                        <span className="text-sm text-neutral-700 dark:text-neutral-300 font-semibold truncate">
                                             Transaksi Selesai
                                         </span>
                                     </div>
-                                    <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
+                                    <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
                                         <CheckCircle2 className="w-5 h-5" />
                                     </div>
                                 </div>
                                 <div className="mt-4 pt-3">
-                                    <span className="text-xl font-bold text-neutral-900 tracking-tight block truncate">
+                                    <span className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight block truncate">
                                         {card.success_transactions}
                                     </span>
                                 </div>
                             </div>
 
                             {/* 3. Pending */}
-                            <div className="relative overflow-hidden bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
+                            <div className="relative overflow-hidden bg-white dark:bg-[#18202a] border border-neutral-200/80 dark:border-[#283444] rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
                                 <div className="flex items-start justify-between gap-2">
                                     <div className="flex flex-col space-y-1 overflow-hidden">
-                                        <span className="font-semibold text-neutral-400 uppercase text-xs tracking-wider truncate">
+                                        <span className="font-semibold text-neutral-400 dark:text-neutral-400 uppercase text-xs tracking-wider truncate">
                                             Pending
                                         </span>
-                                        <span className="text-sm font-semibold text-neutral-700 truncate">
+                                        <span className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 truncate">
                                             Transaksi Pending
                                         </span>
                                     </div>
-                                    <div className="p-2.5 bg-amber-50 text-amber-600 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
+                                    <div className="p-2.5 bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
                                         <Clock className="w-5 h-5" />
                                     </div>
                                 </div>
                                 <div className="mt-4 pt-3">
-                                    <span className="text-xl font-bold text-neutral-900 tracking-tight block truncate">
+                                    <span className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight block truncate">
                                         {card.pending_transactions}
                                     </span>
                                 </div>
                             </div>
 
                             {/* 4. Total Cash Hari Ini */}
-                            <div className="relative overflow-hidden bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
+                            <div className="relative overflow-hidden bg-white dark:bg-[#18202a] border border-neutral-200/80 dark:border-[#283444] rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
                                 <div className="flex items-start justify-between gap-2">
                                     <div className="flex flex-col space-y-1 overflow-hidden">
-                                        <span className="font-semibold text-neutral-400 uppercase text-xs tracking-wider truncate">
+                                        <span className="font-semibold text-neutral-400 dark:text-neutral-400 uppercase text-xs tracking-wider truncate">
                                             Total Cash Hari Ini
                                         </span>
-                                        <span className="text-sm font-semibold text-neutral-700 truncate">
+                                        <span className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 truncate">
                                             Pembayaran Tunai
                                         </span>
                                     </div>
-                                    <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
+                                    <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
                                         <Banknote className="w-5 h-5" />
                                     </div>
                                 </div>
                                 <div className="mt-4 pt-3">
-                                    <span className="text-lg font-bold text-neutral-900 tracking-tight block truncate">
+                                    <span className="text-lg font-bold text-neutral-900 dark:text-white tracking-tight block truncate">
                                         {formatRupiah(card.total_cash_today)}
                                     </span>
                                 </div>
                             </div>
 
                             {/* 5. Total Transfer Hari Ini */}
-                            <div className="relative overflow-hidden bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+                            <div className="relative overflow-hidden bg-white dark:bg-[#18202a] border border-neutral-200/80 dark:border-[#283444] rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between sm:col-span-2 lg:col-span-1">
                                 <div className="flex items-start justify-between gap-2">
                                     <div className="flex flex-col space-y-1 overflow-hidden">
-                                        <span className="font-semibold text-neutral-400 uppercase text-xs tracking-wider truncate">
+                                        <span className="font-semibold text-neutral-400 dark:text-neutral-400 uppercase text-xs tracking-wider truncate">
                                             Total Transfer Hari Ini
                                         </span>
-                                        <span className="text-sm font-semibold text-neutral-700 truncate">
+                                        <span className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 truncate">
                                             Pembayaran Digital
                                         </span>
                                     </div>
-                                    <div className="p-2.5 bg-blue-50 text-blue-600 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
+                                    <div className="p-2.5 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
                                         <CreditCard className="w-5 h-5" />
                                     </div>
                                 </div>
                                 <div className="mt-4 pt-3">
-                                    <span className="text-lg font-bold text-neutral-900 tracking-tight block truncate">
+                                    <span className="text-lg font-bold text-neutral-900 dark:text-white tracking-tight block truncate">
                                         {formatRupiah(
                                             card.total_transfer_today,
                                         )}

@@ -101,33 +101,43 @@ class TransactionController extends Controller
         // 1. Total Transaksi (Berdasarkan cakupan filter/default tabel)
         $totalTransactions = (clone $query)->count();
 
-        // 2. Sukses (Berdasarkan status transaksi 'selesai')
-        $successTransactions = (clone $query)->whereHas('transactionStatus', function ($q) {
-            $q->where('name', 'selesai');
-        })->count();
+        // 2. Sukses ('selesai' case-insensitive)
+        $successTransactions = (clone $query)
+            ->whereHas('transactionStatus', function ($q) {
+                $q->whereRaw('LOWER(name) = ?', ['selesai']);
+            })
+            ->count();
 
-        // 3. Pending (Berdasarkan status transaksi 'pending' atau 'proses')
-        $pendingTransactions = (clone $query)->whereHas('transactionStatus', function ($q) {
-            $q->whereIn('name', ['pending', 'proses']);
-        })->count();
+        // 3. Pending ('pending' atau 'proses' case-insensitive)
+        $pendingTransactions = (clone $query)
+            ->whereHas('transactionStatus', function ($q) {
+                $q->where(function ($sub) {
+                    $sub->whereRaw('LOWER(name) = ?', ['pending'])
+                        ->orWhereRaw('LOWER(name) = ?', ['proses']);
+                });
+            })
+            ->count();
 
-        // 4. Total Cash (Metode 'Cash' dan status pembayaran 'lunas' dari cakupan data saat ini)
+        // 4. Total Cash (Metode 'cash' & Status Pembayaran 'lunas')
         $totalCashToday = (clone $query)
             ->whereHas('paymentMethod', function ($q) {
-                $q->where('name', 'Cash');
+                $q->whereRaw('LOWER(name) = ?', ['cash']);
             })
             ->whereHas('paymentStatus', function ($q) {
-                $q->where('name', 'lunas');
+                $q->whereRaw('LOWER(name) = ?', ['lunas']);
             })
             ->sum('total_amount');
 
-        // 5. Total Transfer / Digital (Metode 'Transfer Bank' atau 'QRIS' dan status pembayaran 'lunas' dari cakupan data saat ini)
+        // 5. Total Transfer / Digital (Sesuaikan nama di tabel payment_methods, misal 'transfer' / 'qris')
         $totalTransferToday = (clone $query)
             ->whereHas('paymentMethod', function ($q) {
-                $q->whereIn('name', ['Transfer Bank', 'QRIS']);
+                $q->where(function ($sub) {
+                    $sub->where('name', 'like', '%transfer%')
+                        ->orWhere('name', 'like', '%qris%');
+                });
             })
             ->whereHas('paymentStatus', function ($q) {
-                $q->where('name', 'lunas');
+                $q->whereRaw('LOWER(name) = ?', ['lunas']);
             })
             ->sum('total_amount');
 

@@ -63,7 +63,7 @@ export const UpdateBranchDialog = ({ branch }: { branch: BranchType }) => {
                     </DialogHeader>
 
                     <FieldGroup>
-                        <Field>
+                        <Field data-invalid={!!form.errors.name}>
                             <Label htmlFor="name">Nama</Label>
                             <Input
                                 id="name"
@@ -73,10 +73,11 @@ export const UpdateBranchDialog = ({ branch }: { branch: BranchType }) => {
                                 onChange={(e) =>
                                     form.setData("name", e.target.value)
                                 }
+                                aria-invalid={!!form.errors.name}
                             />
                             <InputError message={form.errors.name} />
                         </Field>
-                        <Field>
+                        <Field data-invalid={!!form.errors.address}>
                             <Label htmlFor="address">Alamat</Label>
                             <Input
                                 id="address"
@@ -86,20 +87,22 @@ export const UpdateBranchDialog = ({ branch }: { branch: BranchType }) => {
                                 onChange={(e) =>
                                     form.setData("address", e.target.value)
                                 }
+                                aria-invalid={!!form.errors.address}
                             />
                             <InputError message={form.errors.address} />
                         </Field>
-                        <Field>
+                        <Field data-invalid={!!form.errors.phone_number}>
                             <Label htmlFor="phone_number">No. Telepon</Label>
                             <Input
                                 id="phone_number"
                                 name="phone_number"
-                                placeholder="085277778888"
+                                placeholder="6285277778888"
                                 type="tel"
                                 value={form.data.phone_number}
                                 onChange={(e) =>
                                     form.setData("phone_number", e.target.value)
                                 }
+                                aria-invalid={!!form.errors.phone_number}
                             />
                             <InputError message={form.errors.phone_number} />
                         </Field>

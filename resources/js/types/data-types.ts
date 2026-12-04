@@ -1,34 +1,28 @@
-export type BranchType = {
-    id: number;
-    name: string;
-    address: string;
-    phone_number: string;
-    status: boolean;
-};
-
 export type RoleType = {
     id: number;
     name: string;
 };
 
-export interface UserType {
+export type UserType = {
     id: number;
     name: string;
     email: string;
     username?: string;
+    phone_number: string;
     role: RoleType;
     is_owner: boolean;
     avatar?: string;
     branch: BranchType;
     branch_id: number;
     status: boolean;
-}
+};
 
-export type BranchProps = {
-    branches: BranchType[];
-    users: UserType[];
-    branchOptionsCreate: BranchType[];
-    branchOptionsUpdate: BranchType[];
+export type BranchType = {
+    id: number;
+    name: string;
+    address: string;
+    phone_number: string;
+    status: boolean;
 };
 
 export type CustomerType = {
@@ -98,12 +92,6 @@ export type TransactionType = {
     branch_id: number;
     branch: BranchType;
 
-    // Kolom foto Cloudinary (opsional/nullable karena bisa kosong)
-    before_image_url?: string | null;
-    before_image_public_id?: string | null;
-    after_image_url?: string | null;
-    after_image_public_id?: string | null;
-
     created_at?: string;
     updated_at?: string;
 
@@ -124,4 +112,12 @@ export type ExpenseCategoryType = {
 export type PaymentMethodType = {
     id: number;
     name: string;
+};
+
+// Types for Props
+export type BranchProps = {
+    branches: BranchType[];
+    users: UserType[];
+    branchOptionsCreate: BranchType[];
+    branchOptionsUpdate: BranchType[];
 };

@@ -73,12 +73,12 @@ export const UpdateAdminDialog = ({
                     <DialogHeader>
                         <DialogTitle>Edit Admin</DialogTitle>
                         <DialogDescription>
-                            Mengganti cabang operasional dari admin.
+                            Mengubah Cabang Operasional Admin.
                         </DialogDescription>
                     </DialogHeader>
 
                     <FieldGroup>
-                        <Field>
+                        <Field data-invalid={!!form.errors.branch_id}>
                             <Label htmlFor="branch_id">
                                 Cabang Operasional
                             </Label>
@@ -87,6 +87,7 @@ export const UpdateAdminDialog = ({
                                 onValueChange={(value) =>
                                     form.setData("branch_id", Number(value))
                                 }
+                                aria-invalid={!!form.errors.branch_id}
                             >
                                 <SelectTrigger
                                     id="branch_id"
@@ -120,7 +121,7 @@ export const UpdateAdminDialog = ({
                     <DialogFooter>
                         <DialogClose asChild>
                             <Button variant="outline" type="button">
-                                Cancel
+                                Batal
                             </Button>
                         </DialogClose>
                         <Button type="submit" disabled={form.processing}>

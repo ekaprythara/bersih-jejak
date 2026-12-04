@@ -90,7 +90,9 @@ export default function Expense({
             ),
         },
         {
+            id: "branch_name",
             header: "Cabang",
+            accessorFn: (row) => row.branch?.name ?? "",
             cell: ({ row }) => (
                 <span className="text-xs sm:text-sm whitespace-nowrap">
                     {row.original.branch?.name ?? "-"}
@@ -98,7 +100,9 @@ export default function Expense({
             ),
         },
         {
+            id: "category_name",
             header: "Kategori",
+            accessorFn: (row) => row.expense_category?.name ?? "",
             cell: ({ row }) => (
                 <span className="text-xs sm:text-sm whitespace-nowrap">
                     {row.original.expense_category?.name ?? "-"}
@@ -106,16 +110,9 @@ export default function Expense({
             ),
         },
         {
-            header: "Keterangan",
-            accessorKey: "description",
-            cell: ({ row }) => (
-                <div className="min-w-[180px] max-w-[50px] sm:max-w-xs md:max-w-md text-xs sm:text-sm whitespace-normal break-words leading-relaxed">
-                    {row.original.description || "-"}
-                </div>
-            ),
-        },
-        {
+            id: "user_name",
             header: "Pembuat",
+            accessorFn: (row) => row.user?.name ?? "",
             cell: ({ row }) => (
                 <span className="text-xs sm:text-sm whitespace-nowrap">
                     {row.original.user?.name ?? "-"}
@@ -123,8 +120,9 @@ export default function Expense({
             ),
         },
         {
+            id: "amount",
             header: "Nominal",
-            accessorKey: "amount",
+            accessorFn: (row) => `${row.amount} ${formatRupiah(row.amount)}`,
             cell: ({ row }) => (
                 <span className="font-medium text-xs sm:text-sm tabular-nums whitespace-nowrap">
                     {formatRupiah(row.original.amount)}
@@ -153,6 +151,7 @@ export default function Expense({
                 return (
                     <div className="flex items-center justify-start gap-1">
                         <UpdateExpenseDialog
+                            key={row.original.id}
                             expense={row.original}
                             expenseCategories={expenseCategories}
                             branches={branchOptions}
@@ -182,72 +181,76 @@ export default function Expense({
 
                 {/* Dashboard Mini untuk Card */}
                 <div
-                    className={`grid grid-cols-1 sm:grid-cols-2 ${currentUser.is_owner ? "lg:grid-cols-4" : "lg:grid-cols-3"} gap-4 w-full mb-6`}
+                    className={`grid grid-cols-1 sm:grid-cols-2 ${
+                        currentUser.is_owner
+                            ? "lg:grid-cols-4"
+                            : "lg:grid-cols-3"
+                    } gap-4 w-full mb-6`}
                 >
                     {/* Card 1: Total Pengeluaran */}
-                    <div className="relative overflow-hidden bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
+                    <div className="relative overflow-hidden bg-white dark:bg-[#18202a] border border-neutral-200/80 dark:border-[#283444] rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
                         <div className="flex items-start justify-between gap-2">
                             <div className="flex flex-col space-y-1 overflow-hidden">
-                                <span className="font-semibold text-neutral-400 uppercase text-xs tracking-wider truncate">
+                                <span className="font-semibold text-neutral-400 dark:text-neutral-400 uppercase text-xs tracking-wider truncate">
                                     Total Keluar
                                 </span>
-                                <span className="text-sm text-neutral-700 font-semibold truncate">
+                                <span className="text-sm text-neutral-700 dark:text-neutral-300 font-semibold truncate">
                                     Akumulasi Biaya
                                 </span>
                             </div>
-                            <div className="p-2.5 bg-red-50 text-red-600 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
+                            <div className="p-2.5 bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
                                 <Wallet className="w-5 h-5" />
                             </div>
                         </div>
                         <div className="mt-4 pt-3">
-                            <span className="text-xl font-bold text-neutral-900 tracking-tight block truncate">
+                            <span className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight block truncate">
                                 {formatRupiah(dashboardCard.totalExpense)}
                             </span>
                         </div>
                     </div>
 
                     {/* Card 2: Pengeluaran Bulan Ini */}
-                    <div className="relative overflow-hidden bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
+                    <div className="relative overflow-hidden bg-white dark:bg-[#18202a] border border-neutral-200/80 dark:border-[#283444] rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
                         <div className="flex items-start justify-between gap-2">
                             <div className="flex flex-col space-y-1 overflow-hidden">
-                                <span className="font-semibold text-neutral-400 uppercase text-xs tracking-wider truncate">
+                                <span className="font-semibold text-neutral-400 dark:text-neutral-400 uppercase text-xs tracking-wider truncate">
                                     Bulan Ini
                                 </span>
-                                <span className="text-sm text-neutral-700 font-semibold truncate">
+                                <span className="text-sm text-neutral-700 dark:text-neutral-300 font-semibold truncate">
                                     Periode Berjalan
                                 </span>
                             </div>
-                            <div className="p-2.5 bg-amber-50 text-amber-600 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
+                            <div className="p-2.5 bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
                                 <Calendar className="w-5 h-5" />
                             </div>
                         </div>
                         <div className="mt-4 pt-3">
-                            <span className="text-xl font-bold text-neutral-900 tracking-tight block truncate">
+                            <span className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight block truncate">
                                 {formatRupiah(dashboardCard.monthlyExpense)}
                             </span>
                         </div>
                     </div>
 
                     {/* Card 3: Kategori Pengeluaran Terbesar */}
-                    <div className="relative overflow-hidden bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
+                    <div className="relative overflow-hidden bg-white dark:bg-[#18202a] border border-neutral-200/80 dark:border-[#283444] rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
                         <div className="flex items-start justify-between gap-2">
                             <div className="flex flex-col space-y-1 overflow-hidden">
-                                <span className="font-semibold text-neutral-400 uppercase text-xs tracking-wider truncate">
+                                <span className="font-semibold text-neutral-400 dark:text-neutral-400 uppercase text-xs tracking-wider truncate">
                                     Kategori Dominan
                                 </span>
                                 <span
-                                    className="text-sm text-neutral-700 font-semibold truncate"
+                                    className="text-sm text-neutral-700 dark:text-neutral-300 font-semibold truncate"
                                     title={dashboardCard.topCategory.name}
                                 >
                                     {dashboardCard.topCategory.name}
                                 </span>
                             </div>
-                            <div className="p-2.5 bg-blue-50 text-blue-600 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
+                            <div className="p-2.5 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
                                 <PieChart className="w-5 h-5" />
                             </div>
                         </div>
                         <div className="mt-4 pt-3">
-                            <span className="text-xl font-bold text-neutral-900 tracking-tight block truncate">
+                            <span className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight block truncate">
                                 {formatRupiah(dashboardCard.topCategory.total)}
                             </span>
                         </div>
@@ -255,14 +258,14 @@ export default function Expense({
 
                     {/* Card 4: Cabang Tertinggi */}
                     {currentUser.is_owner && (
-                        <div className="relative overflow-hidden bg-white border border-neutral-200/80 rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
+                        <div className="relative overflow-hidden bg-white dark:bg-[#18202a] border border-neutral-200/80 dark:border-[#283444] rounded-xl p-5 shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
                             <div className="flex items-start justify-between gap-2">
                                 <div className="flex flex-col space-y-1 overflow-hidden">
-                                    <span className="font-semibold text-neutral-400 uppercase text-xs tracking-wider truncate">
+                                    <span className="font-semibold text-neutral-400 dark:text-neutral-400 uppercase text-xs tracking-wider truncate">
                                         Cabang Terboros
                                     </span>
                                     <span
-                                        className="text-sm text-neutral-700 font-semibold truncate"
+                                        className="text-sm text-neutral-700 dark:text-neutral-300 font-semibold truncate"
                                         title={dashboardCard.topBranch.name}
                                     >
                                         {dashboardCard.topBranch.name ===
@@ -271,12 +274,12 @@ export default function Expense({
                                             : `Cabang ${dashboardCard.topBranch.name}`}
                                     </span>
                                 </div>
-                                <div className="p-2.5 bg-purple-50 text-purple-600 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
+                                <div className="p-2.5 bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 rounded-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
                                     <Building2 className="w-5 h-5" />
                                 </div>
                             </div>
                             <div className="mt-4 pt-3">
-                                <span className="text-xl font-bold text-neutral-900 tracking-tight block truncate">
+                                <span className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight block truncate">
                                     {formatRupiah(
                                         dashboardCard.topBranch.total,
                                     )}

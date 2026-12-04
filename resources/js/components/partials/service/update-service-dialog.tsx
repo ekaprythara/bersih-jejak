@@ -58,12 +58,12 @@ export const UpdateServiceDialog = ({ service }: { service: ServiceType }) => {
                     <DialogHeader>
                         <DialogTitle>Edit Layanan</DialogTitle>
                         <DialogDescription>
-                            Menambahkan layanan baru ke dalam sistem.
+                            Mengedit layanan yang tersedia.
                         </DialogDescription>
                     </DialogHeader>
 
                     <FieldGroup>
-                        <Field>
+                        <Field data-invalid={!!form.errors.name}>
                             <Label htmlFor="name">Nama</Label>
                             <Input
                                 id="name"
@@ -73,10 +73,12 @@ export const UpdateServiceDialog = ({ service }: { service: ServiceType }) => {
                                 onChange={(e) =>
                                     form.setData("name", e.target.value)
                                 }
+                                aria-invalid={!!form.errors.name}
                             />
                             <InputError message={form.errors.name} />
                         </Field>
-                        <Field>
+
+                        <Field data-invalid={!!form.errors.price}>
                             <Label htmlFor="price">Harga (Rp.)</Label>
                             <Input
                                 id="price"
@@ -92,10 +94,12 @@ export const UpdateServiceDialog = ({ service }: { service: ServiceType }) => {
                                         Number(e.target.value),
                                     )
                                 }
+                                aria-invalid={!!form.errors.price}
                             />
                             <InputError message={form.errors.price} />
                         </Field>
-                        <Field>
+
+                        <Field data-invalid={!!form.errors.estimated_days}>
                             <Label htmlFor="estimated_days">
                                 Estimasi (Hari)
                             </Label>
@@ -113,6 +117,7 @@ export const UpdateServiceDialog = ({ service }: { service: ServiceType }) => {
                                         Number(e.target.value),
                                     )
                                 }
+                                aria-invalid={!!form.errors.estimated_days}
                             />
                             <InputError message={form.errors.estimated_days} />
                         </Field>
@@ -121,7 +126,7 @@ export const UpdateServiceDialog = ({ service }: { service: ServiceType }) => {
                     <DialogFooter>
                         <DialogClose asChild>
                             <Button variant="outline" type="button">
-                                Cancel
+                                Batal
                             </Button>
                         </DialogClose>
                         <Button type="submit" disabled={form.processing}>

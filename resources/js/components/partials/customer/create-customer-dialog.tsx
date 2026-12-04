@@ -70,7 +70,7 @@ export const CreateCustomerDialog = ({
                     </DialogHeader>
 
                     <FieldGroup>
-                        <Field>
+                        <Field data-invalid={!!form.errors.name}>
                             <Label htmlFor="name">Nama</Label>
                             <Input
                                 id="name"
@@ -80,10 +80,12 @@ export const CreateCustomerDialog = ({
                                 onChange={(e) =>
                                     form.setData("name", e.target.value)
                                 }
+                                aria-invalid={!!form.errors.name}
                             />
                             <InputError message={form.errors.name} />
                         </Field>
-                        <Field>
+
+                        <Field data-invalid={!!form.errors.phone_number}>
                             <Label htmlFor="phone_number">No. Telepon</Label>
                             <Input
                                 id="phone_number"
@@ -94,10 +96,12 @@ export const CreateCustomerDialog = ({
                                 onChange={(e) =>
                                     form.setData("phone_number", e.target.value)
                                 }
+                                aria-invalid={!!form.errors.phone_number}
                             />
-                            <InputError message={form.errors.notes} />
+                            <InputError message={form.errors.phone_number} />
                         </Field>
-                        <Field>
+
+                        <Field data-invalid={!!form.errors.notes}>
                             <Label htmlFor="notes">Catatan</Label>
                             <Textarea
                                 id="notes"
@@ -106,6 +110,7 @@ export const CreateCustomerDialog = ({
                                     form.setData("notes", e.target.value)
                                 }
                                 placeholder="Tambahkan catatan"
+                                aria-invalid={!!form.errors.notes}
                             />
                             <InputError message={form.errors.notes} />
                         </Field>

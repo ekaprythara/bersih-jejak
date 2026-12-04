@@ -1,20 +1,21 @@
-import { Form, Head } from '@inertiajs/react';
-import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
-import { store } from '@/routes/password/confirm';
+import { Form, Head } from "@inertiajs/react";
+import InputError from "@/components/input-error";
+import PasswordInput from "@/components/password-input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
+import { store } from "@/routes/password/confirm";
 import {
     index as confirmOptions,
     store as confirmStore,
-} from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyConfirmationController';
-import PasskeyVerify from '@/components/passkey-verify';
+} from "@/actions/Laravel/Passkeys/Http/Controllers/PasskeyConfirmationController";
+import PasskeyVerify from "@/components/passkey-verify";
+import { Field } from "@/components/ui/field";
 
 export default function ConfirmPassword() {
     return (
         <>
-            <Head title="Confirm password" />
+            <Head title="Konfirmasi Password" />
 
             <PasskeyVerify
                 routes={{
@@ -26,10 +27,10 @@ export default function ConfirmPassword() {
                 separator="Or confirm with password"
             />
 
-            <Form {...store.form()} resetOnSuccess={['password']}>
+            <Form {...store.form()} resetOnSuccess={["password"]}>
                 {({ processing, errors }) => (
                     <div className="space-y-6">
-                        <div className="grid gap-2">
+                        <Field data-invalid={!!errors.password}>
                             <Label htmlFor="password">Password</Label>
                             <PasswordInput
                                 id="password"
@@ -37,10 +38,11 @@ export default function ConfirmPassword() {
                                 placeholder="Password"
                                 autoComplete="current-password"
                                 autoFocus
+                                aria-invalid={!!errors.password}
                             />
 
                             <InputError message={errors.password} />
-                        </div>
+                        </Field>
 
                         <div className="flex items-center">
                             <Button
@@ -49,7 +51,7 @@ export default function ConfirmPassword() {
                                 data-test="confirm-password-button"
                             >
                                 {processing && <Spinner />}
-                                Confirm password
+                                Konfirmasi Password
                             </Button>
                         </div>
                     </div>
@@ -60,7 +62,7 @@ export default function ConfirmPassword() {
 }
 
 ConfirmPassword.layout = {
-    title: 'Confirm password',
+    title: "Konfirmasi Password",
     description:
-        'This is a secure area of the application. Please confirm your password before continuing.',
+        "Ini adalah area keamanan pada aplikasi. Tolong konfirmasi password terlebih dahulu.",
 };

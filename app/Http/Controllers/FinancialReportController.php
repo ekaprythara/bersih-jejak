@@ -11,6 +11,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 use Maatwebsite\Excel\Facades\Excel;
 
 class FinancialReportController extends Controller
@@ -26,12 +27,8 @@ class FinancialReportController extends Controller
 
         // 1. Tentukan Filter Tanggal & Cabang berdasarkan Role
         if ($isOwner) {
-            $startDate = $request->filled('start_date')
-                ? Carbon::parse($request->input('start_date'))->toDateString()
-                : $today;
-            $endDate = $request->filled('end_date')
-                ? Carbon::parse($request->input('end_date'))->toDateString()
-                : $startDate;
+            $startDate = $this->parseDateOrDefault($request->input('start_date'), $today);
+            $endDate = $this->parseDateOrDefault($request->input('end_date'), $startDate);
 
             if ($startDate > $endDate) {
                 [$startDate, $endDate] = [$endDate, $startDate];
@@ -47,13 +44,15 @@ class FinancialReportController extends Controller
 
         // 2. Query Dasar Transaksi & Pengeluaran
         $transactionQuery = Transaction::query()
-            ->whereBetween('transaction_date', [$startDate, $endDate]);
+            ->whereDate('transaction_date', '>=', $startDate)
+            ->whereDate('transaction_date', '<=', $endDate);
 
         $expenseQuery = Expense::query()
-            ->whereBetween('expense_date', [$startDate, $endDate]);
+            ->whereDate('expense_date', '>=', $startDate)
+            ->whereDate('expense_date', '<=', $endDate);
 
         // 3. Terapkan Filter Cabang
-        if (! $isOwner && $user->branch_id) {
+        if (!$isOwner && $user->branch_id) {
             $transactionQuery->where('branch_id', $user->branch_id);
             $expenseQuery->where('branch_id', $user->branch_id);
         } elseif ($branchId && $branchId !== 'all') {
@@ -61,47 +60,50 @@ class FinancialReportController extends Controller
             $expenseQuery->where('branch_id', $branchId);
         }
 
-        // 4. Hitung Pendapatan (Lunas = payment_status_id 2) & Total Diskon
-        $paidTransactionQuery = (clone $transactionQuery)->where('payment_status_id', 2);
+        // 4. Hitung Pendapatan Lunas ('Lunas') & Total Diskon
+        // Sesuai seeder: PaymentMethod -> 'Transfer Bank', 'QRIS', 'Cash'
+        $paidTransactionQuery = (clone $transactionQuery)->whereHas('paymentStatus', function ($query) {
+            $query->whereRaw("LOWER(name) = 'lunas'");
+        });
 
-        $totalDiscount = (clone $paidTransactionQuery)->sum('discount');
+        $totalDiscount = (float) (clone $paidTransactionQuery)->sum('discount');
 
-        $cashRevenue = (clone $paidTransactionQuery)
-            ->whereHas('paymentMethod', fn($q) => $q->whereRaw('LOWER(name) LIKE ?', ['%cash%']))
-            ->sum('total_amount');
+        $cashRevenue = (float) (clone $paidTransactionQuery)->whereHas('paymentMethod', function ($query) {
+            $query->whereRaw("LOWER(name) = 'cash'");
+        })->sum('total_amount');
 
-        $transferRevenue = (clone $paidTransactionQuery)
-            ->whereHas('paymentMethod', fn($q) => $q->whereRaw('LOWER(name) LIKE ?', ['%transfer%']))
-            ->sum('total_amount');
+        $transferRevenue = (float) (clone $paidTransactionQuery)->whereHas('paymentMethod', function ($query) {
+            $query->whereRaw("LOWER(name) = 'transfer bank'");
+        })->sum('total_amount');
 
-        $qrisRevenue = (clone $paidTransactionQuery)
-            ->whereHas('paymentMethod', fn($q) => $q->whereRaw('LOWER(name) LIKE ?', ['%qris%']))
-            ->sum('total_amount');
+        $qrisRevenue = (float) (clone $paidTransactionQuery)->whereHas('paymentMethod', function ($query) {
+            $query->whereRaw("LOWER(name) = 'qris'");
+        })->sum('total_amount');
 
         $totalRevenue = $cashRevenue + $transferRevenue + $qrisRevenue;
 
-        // 5. Hitung Pengeluaran per Kategori
+        // 5. Hitung Pengeluaran per Kategori (sesuai ExpenseCategory di seeder)
         $categories = ExpenseCategory::all();
         $expenses = $categories->map(function ($category) use ($expenseQuery) {
-            $amount = (clone $expenseQuery)
+            $amount = (float) (clone $expenseQuery)
                 ->where('expense_category_id', $category->id)
                 ->sum('amount');
 
             return [
                 'id' => $category->id,
                 'name' => $category->name,
-                'amount' => (float) $amount,
+                'amount' => $amount,
             ];
         });
 
-        $totalExpense = $expenses->sum('amount');
+        $totalExpense = (float) $expenses->sum('amount');
         $netProfit = $totalRevenue - $totalExpense;
 
         // 6. Nama Cabang & Label Periode untuk PDF/Export
         $selectedBranchName = 'Semua Cabang';
-        if (! $isOwner && $user->branch_id) {
+        if (!$isOwner && $user->branch_id) {
             $selectedBranchName = Branch::find($user->branch_id)?->name ?? 'Cabang';
-        } elseif ($branchId !== 'all') {
+        } elseif ($branchId && $branchId !== 'all') {
             $selectedBranchName = Branch::find($branchId)?->name ?? 'Semua Cabang';
         }
 
@@ -116,16 +118,16 @@ class FinancialReportController extends Controller
                 'branch_id' => $branchId,
             ],
             'summary' => [
-                'cashRevenue' => (float) $cashRevenue,
+                'cashRevenue' => $cashRevenue,
                 'digitalRevenue' => [
-                    'transferRevenue' => (float) $transferRevenue,
-                    'qrisRevenue' => (float) $qrisRevenue,
+                    'transferRevenue' => $transferRevenue,
+                    'qrisRevenue' => $qrisRevenue,
                 ],
-                'totalDiscount' => (float) $totalDiscount,
-                'totalRevenue' => (float) $totalRevenue,
+                'totalDiscount' => $totalDiscount,
+                'totalRevenue' => $totalRevenue,
                 'expenses' => $expenses,
-                'totalExpense' => (float) $totalExpense,
-                'netProfit' => (float) $netProfit,
+                'totalExpense' => $totalExpense,
+                'netProfit' => $netProfit,
             ],
             'meta' => [
                 'selectedBranchName' => $selectedBranchName,
@@ -134,14 +136,28 @@ class FinancialReportController extends Controller
         ];
     }
 
+    private function parseDateOrDefault(?string $date, string $default): string
+    {
+        if (!$date) {
+            return $default;
+        }
+
+        try {
+            return Carbon::parse($date)->toDateString();
+        } catch (\Throwable) {
+            return $default;
+        }
+    }
+
     public function index(Request $request)
     {
         $data = $this->getReportData($request);
 
-        return inertia('financial-report', [
+        return Inertia::render('financial-report', [
             'branches' => Branch::get(['id', 'name']),
             'filters' => $data['filters'],
             'summary' => $data['summary'],
+            'meta' => $data['meta'],
         ]);
     }
 
