@@ -131,9 +131,10 @@ export default function Dashboard({
 
             <div className="flex h-full flex-1 flex-col gap-8 overflow-x-auto rounded-xl p-4 dark:bg-[#11161d] dark:text-neutral-100">
                 <div className="flex flex-col md:flex-row items-start gap-4 md:items-center md:justify-between">
+                    {/*Mengubah Bagian Header*/}
                     <Heading
                         title="Dashboard"
-                        description="Ringkasan pendapatan, pengeluaran, dan laba bersih bulan ini dari keseluruhan cabang."
+                        description={`Ringkasan pendapatan, pengeluaran, dan laba bersih bulan ini dari ${currentUser.is_owner ? "cabang yang dipilih." : `cabang ${currentUser.branch.name}`}`}
                     />
 
                     <div className="flex items-center gap-2">

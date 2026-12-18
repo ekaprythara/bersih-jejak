@@ -18,20 +18,39 @@ export function NavMain({ items }: { items: NavItem[] }) {
                 Main Menu
             </SidebarGroupLabel>
             <SidebarMenu>
-                {items.map((item) => (
-                    <SidebarMenuItem key={item.title} className="font-semibold">
-                        <SidebarMenuButton
-                            asChild
-                            isActive={isCurrentUrl(item.href)}
-                            tooltip={{ children: item.title }}
+                {items.map((item) => {
+                    const isLogout = item.title === "Log out";
+                    const Icon = item.icon;
+
+                    return (
+                        <SidebarMenuItem
+                            key={item.title}
+                            className="font-semibold"
                         >
-                            <Link href={item.href} prefetch>
-                                {item.icon && <item.icon />}
-                                <span>{item.title}</span>
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                ))}
+                            <SidebarMenuButton
+                                asChild
+                                isActive={isCurrentUrl(item.href)}
+                                tooltip={{ children: item.title }}
+                                className={
+                                    isLogout
+                                        ? "text-red-500! hover:text-red-400! active:text-red-400! [&_svg]:text-red-500! hover:[&_svg]:text-red-400!"
+                                        : "hover:text-white! hover:[&_svg]:text-white!"
+                                }
+                            >
+                                <Link
+                                    href={item.href}
+                                    method={isLogout ? "post" : "get"}
+                                    as={isLogout ? "button" : "a"}
+                                    prefetch={!isLogout}
+                                    className="hover:cursor-pointer"
+                                >
+                                    {Icon && <Icon />}
+                                    <span>{item.title}</span>
+                                </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    );
+                })}
             </SidebarMenu>
         </SidebarGroup>
     );

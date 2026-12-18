@@ -109,6 +109,11 @@ export function AppSidebar() {
             href: settings(),
             icon: Settings,
         },
+        {
+            title: "Log out",
+            href: logout(),
+            icon: LogOut,
+        },
     ];
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -128,7 +133,7 @@ export function AppSidebar() {
                 <NavMain items={mainNavItems} />
             </SidebarContent>
 
-            <SidebarFooter>
+            {/* <SidebarFooter>
                 <Separator className="px-6" />
                 <Link
                     className="flex gap-2 cursor-pointer text-sm py-3 px-4 hover:bg-red-200 hover:rounded-lg"
@@ -151,7 +156,7 @@ export function AppSidebar() {
                         </span>
                     </div>
                 </Link>
-            </SidebarFooter>
+            </SidebarFooter> */}
         </Sidebar>
     );
 }
